@@ -115,14 +115,22 @@ function reportText(n) {
 }
 
 // ---------- Zależności w Analizie ----------
-function healthAnalysis() {
-  const all = Object.entries(health.checkins).sort(([a], [b]) => (a < b ? -1 : 1)), sl = all.filter(([, c]) => +c.sleep), out = [];
+function healthAnalysis(r) {
+  const all = Object.entries(health.checkins).filter(([d]) => inRange(d, r)).sort(([a], [b]) => (a < b ? -1 : 1)), old = Object.entries(health.checkins).filter(([d]) => inRange(d, r.prev)), sl = all.filter(([, c]) => +c.sleep), out = [], by = r.kind === 'm' ? 'day' : r.kind === 'w12' ? 'week' : 'month', parts = slices(r, by), avgOf = (list, k) => { const v = list.map(([, c]) => +c[k]).filter(Boolean); return v.length ? mean(v) : 0; };
   const split = (list, test, val) => { const a = list.filter(test).map(val).filter(Boolean), b = list.filter(x => !test(x)).map(val).filter(Boolean); return a.length >= 5 && b.length >= 5 ? [mean(a), mean(b)] : null; };
   const s = split(sl, ([, c]) => c.sleep >= 7, ([, c]) => +c.energy); if (s && Math.abs(s[0] - s[1]) >= 0.4) out.push(`Po co najmniej 7 godzinach snu Twoja energia wynosi średnio ${pl(s[0])}, a po krótszym śnie ${pl(s[1])}.`);
-  const moved = d => allMoves().some(m => m.day === d), m = split(all, ([d]) => moved(d), ([, c]) => +c.mood); if (m && Math.abs(m[0] - m[1]) >= 0.4) out.push(`W dni z ruchem Twój nastrój wynosi średnio ${pl(m[0])}, a w pozostałe ${pl(m[1])}.`);
-  if (!sl.length && !habits.length) return '';
-  const rows = Array.from({ length: 14 }, (_, i) => addDays(dayKey(), i - 13)).map(k => ({ label: shortDate(k), tip: `${dateText(k)}: ${pl(object(health.checkins[k]).sleep || 0)} h snu, energia ${object(health.checkins[k]).energy || 'bez wpisu'}`, parts: [{ v: +object(health.checkins[k]).sleep || 0, color: '#3f93d6' }] }));
-  return `${sl.length ? `<h2>Sen z ostatnich 14 dni</h2><p class="mute">W godzinach.</p>${columns(rows, { name: 'Sen w ostatnich 14 dniach' })}` : ''}${all.length ? `<h2>Zależności</h2>${out.length ? `<ul class="tips">${out.map(t => `<li>${t}</li>`).join('')}</ul><p class="mute">To zależność w Twoich wpisach, a nie dowód, że jedno wynika z drugiego.</p>` : '<p class="soft">Zależności między snem, ruchem i samopoczuciem pojawią się, gdy będzie wystarczająco dużo wpisów i wyraźna różnica.</p>'}` : ''}`;
+  const moved = new Set(allMoves().map(m => m.day)), m = split(all, ([d]) => moved.has(d), ([, c]) => +c.mood); if (m && Math.abs(m[0] - m[1]) >= 0.4) out.push(`W dni z ruchem Twój nastrój wynosi średnio ${pl(m[0])}, a w pozostałe ${pl(m[1])}.`);
+  const bars = (get, unit, color, d) => parts.map(p => { const v = dailyAvg(p, get); return { label: p.label, tip: `${p.full}: ${v ? `${by === 'day' ? '' : 'średnio '}${pl(v, d)} ${unit}` : 'brak wpisu'}`, parts: [{ v, color }] }; }), steps = daysIn(r).some(stepsOn), sleepOn = k => +object(health.checkins[k]).sleep || 0, how = by === 'day' ? '' : 'Średnia na dzień z wpisem.';
+  const cell = (t, k, u) => { const v = avgOf(all, k), b = avgOf(old, k); return `<div class="cell"><small>${t}</small><b class="big">${v ? pl(v) : '–'}</b><span class="mute">${u}</span>${v && b ? `<span class="mute">poprzednio ${pl(b)}</span>` : ''}</div>`; };
+  const sy = {}; health.symptoms.filter(x => inRange(x.date, r)).forEach(x => { sy[x.name] = (sy[x.name] || 0) + 1; });
+  const body = key => { const l = measures.filter(x => +x[key] && inRange(x.date, r)).sort((a, b) => (a.date < b.date ? -1 : 1)), u = key === 'waist' ? 'cm' : 'kg'; return l.length ? `<h3>${key === 'waist' ? 'Obwód talii w centymetrach' : 'Waga w kilogramach'}</h3>${l.length > 1 ? lineChart(l.map(x => ({ k: x.date, v: x[key], tip: `${dateText(x.date)}: ${pl(x[key])} ${u}` })), { name: key === 'waist' ? 'Obwód talii' : 'Waga' }) : `<p class="soft">${dateText(l[0].date)}: ${pl(l[0][key])} ${u}</p>`}` : ''; }, bodyAll = body('waist') + body('kg');
+  const goalDays = daysIn(r).filter(k => stepsOn(k) >= settings.stepGoal).length;
+  return `${all.length ? `<h2>Samopoczucie</h2><div class="kpis">${cell('Sen', 'sleep', 'godzin')}${cell('Energia', 'energy', 'w skali 1–5')}${cell('Nastrój', 'mood', 'w skali 1–5')}${cell('Tętno spoczynkowe', 'pulse', 'uderzeń na minutę')}</div>` : ''}
+    <h2>Kroki</h2>${steps ? `<p class="mute">${how || `Dni z osiągniętym celem: ${goalDays}.`}</p>${columns(bars(stepsOn, 'kroków', '#7fae22', 0), { goal: settings.stepGoal, unit: ' kroków', name: `Kroki ${r.at}` })}` : `<p class="soft">${capital(r.at)} nie ma zapisanych kroków.</p>`}
+    ${sl.length ? `<h2>Sen</h2><p class="mute">W godzinach. ${how}</p>${columns(bars(sleepOn, 'h snu', '#3f93d6', 1), { name: `Sen ${r.at}` })}` : ''}
+    ${Object.keys(sy).length ? `<h2>Objawy</h2><ul class="list">${Object.entries(sy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li><span>${esc(k)}</span><span>${plural(n, 'raz', 'razy', 'razy')}</span></li>`).join('')}</ul>` : ''}
+    ${bodyAll ? `<h2>Pomiary</h2>${bodyAll}` : ''}
+    ${all.length ? `<h2>Zależności</h2>${out.length ? `<ul class="tips">${out.map(t => `<li>${t}</li>`).join('')}</ul><p class="mute">To zależność w Twoich wpisach, a nie dowód, że jedno wynika z drugiego.</p>` : '<p class="soft">Zależności między snem, ruchem i samopoczuciem pojawią się, gdy w wybranym okresie będzie dość wpisów i wyraźna różnica. Możesz też wybrać dłuższy okres.</p>'}` : ''}`;
 }
 
 // ---------- Kalendarz (.ics) ----------

@@ -362,7 +362,7 @@ const changeNum = dir => { const e = cur(), u = unit(e), by = u === 'reps' ? 1 :
 const saveSeason = () => store.set('hwt2-season', season);
 const showErr = (id, text) => { const e = document.querySelector(id); if (text) e.textContent = text; e.hidden = false; };
 const A = {
-  tab: v => { tab = v; render(); }, period: v => { period = +v; render(true); },
+  tab: v => { tab = v; render(); }, monthstep: v => { const r = range(), m = r.kind === 'm' ? monthStep(r.m, +v) : monthKey(dayKey()); if (m <= monthKey(dayKey())) rangeSel = m === monthKey(dayKey()) ? '' : m; render(true); },
   season: v => { beginSeason(v); render(); A.level(); },
   energy: v => { if (draft) { begin({ ex: [1] }); return; } const n = m => minutesText(estimate(programWorkout(m, v).ex) + (settings.warm ? (m === 'short' ? 1 : Math.round((seconds(WARM) + seconds(COOL)) / 60)) : 0)), tip = coach(), row = (m, t, d) => `<button class="choice" data-a="go2" data-v="${m}${v ? `|${v}` : ''}" aria-pressed="${!tip.ask && tip.mode === m}"><b>${t}${!tip.ask && tip.mode === m ? ' (propozycja trenera)' : ''}</b><span class="mute">${d}, około ${n(m)}</span></button>`; openSheet(`<h2>Ile masz dziś energii?</h2>${tip.mode === 'rest' && !tip.ask ? `<p class="note">${esc(tip.text)}</p>` : ''}${settings.why && object(health.checkins[dayKey()]).energy <= 2 ? `<p class="soft">Twój powód: ${esc(settings.why)}</p>` : ''}${row('full', 'Dużo', season.easier || longBreak() ? 'Trening z planu, lżejszy o jedną serię' : 'Pełny trening')}${planSets() > 1 && !season.easier && !longBreak() ? row('mid', 'Średnio', 'Jedna seria mniej') : ''}${row('short', 'Mało energii lub czasu', 'Cztery ćwiczenia po jednej serii')}<button class="btn line" data-a="restday">Dziś odpoczywam</button>${closeBtn}`); },
   go2: v => { const [m, id] = v.split('|'); sheet.close(); begin(programWorkout(m, id)); },
@@ -427,6 +427,6 @@ function addMeasure(m) {
 Object.assign(A, TM_ACTIONS, HEALTH_ACTIONS, STRENGTH_ACTIONS, LAB_ACTIONS, BODY_ACTIONS);
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; unlockAudio(); A[b.dataset.a]?.(b.dataset.v, b); });
 document.addEventListener('input', ev => { if (ev.target.dataset.input === 'lib') document.querySelector('#llist').innerHTML = libraryList(ev.target.value); });
-document.addEventListener('change', ev => { if (ev.target.dataset.change === 'lift') { liftName = ev.target.value; render(true); } });
+document.addEventListener('change', ev => { if (ev.target.dataset.change === 'range') { const v = ev.target.value; rangeSel = v === monthKey(dayKey()) ? '' : v; render(true); return; } if (ev.target.dataset.change === 'lift') { liftName = ev.target.value; render(true); } });
 render();
 if ('serviceWorker' in navigator && !PREVIEW && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
