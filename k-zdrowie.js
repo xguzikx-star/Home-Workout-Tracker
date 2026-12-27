@@ -130,7 +130,7 @@ function healthAnalysis(r) {
     ${sl.length ? `<h2>Sen</h2><p class="mute">W godzinach. ${how}</p>${columns(bars(sleepOn, 'h snu', '#3f93d6', 1), { name: `Sen ${r.at}` })}` : ''}
     ${Object.keys(sy).length ? `<h2>Objawy</h2><ul class="list">${Object.entries(sy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li><span>${esc(k)}</span><span>${plural(n, 'raz', 'razy', 'razy')}</span></li>`).join('')}</ul>` : ''}
     ${bodyAll ? `<h2>Pomiary</h2>${bodyAll}` : ''}
-    ${all.length ? `<h2>Zależności</h2>${out.length ? `<ul class="tips">${out.map(t => `<li>${t}</li>`).join('')}</ul><p class="mute">To zależność w Twoich wpisach, a nie dowód, że jedno wynika z drugiego.</p>` : '<p class="soft">Zależności między snem, ruchem i samopoczuciem pojawią się, gdy w wybranym okresie będzie dość wpisów i wyraźna różnica. Możesz też wybrać dłuższy okres.</p>'}` : ''}`;
+    ${all.length ? `<h2>Zależności</h2>${out.length ? `<ul class="tips">${out.map(t => `<li>${t}</li>`).join('')}</ul><p class="mute">To zależność w Twoich wpisach, a nie dowód, że jedno wynika z drugiego.</p>` : '<p class="soft">Zależności między snem, ruchem i samopoczuciem pojawią się, gdy w wybranym okresie będzie dość wpisów i wyraźna różnica. Możesz też wybrać dłuższy okres.</p>'}` : ''}${recoveryBlock(r)}`;
 }
 
 // ---------- Kalendarz (.ics) ----------

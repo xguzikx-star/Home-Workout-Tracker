@@ -1,6 +1,6 @@
 'use strict';
 /* Zakładka Analiza: wykresy, obciążenie mięśni, siła, regularność i wnioski. */
-let rangeSel = '', liftName = ''; // '' to bieżący miesiąc, 'RRRR-MM' wybrany miesiąc, 'w12' i 'y' dłuższe okresy
+let rangeSel = ''; // '' to bieżący miesiąc, 'RRRR-MM' wybrany miesiąc, 'w1' bieżący tydzień, 'w12' i 'y' dłuższe okresy
 const pl = (n, d = 1) => (+n || 0).toLocaleString('pl-PL', { maximumFractionDigits: d });
 const mondayOf = k => addDays(k, -((fromKey(k).getDay() + 6) % 7));
 const shortDate = k => fromKey(k).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' });
@@ -33,7 +33,7 @@ document.addEventListener('click', ev => { const h = ev.target.closest('.hit'); 
 
 function muscleLoad(list, weeks) {
   const load = {}; Object.keys(MUSCLE_NAMES).forEach(m => { load[m] = 0; });
-  list.forEach(l => array(l.ex).forEach(e => { const n = array(e.sets).filter(s => s.done && !s.warmup).length, [main, help] = musclesOf(e); main.forEach(m => { load[m] += n; }); help.forEach(m => { load[m] += n / 2; }); }));
+  list.forEach(l => array(l.ex).forEach(e => { const n = array(e.sets).filter(isWork).length, [main, help] = musclesOf(e); main.forEach(m => { load[m] += n; }); help.forEach(m => { load[m] += n / 2; }); }));
   Object.keys(load).forEach(m => { load[m] /= weeks; });
   return load;
 }
@@ -46,6 +46,7 @@ const inRange = (k, r) => k >= r.from && k <= r.to, logsOf = r => logs.filter(l 
 // Trwający miesiąc porównujemy z tą samą liczbą dni poprzedniego, żeby porównanie było uczciwe
 function range() {
   const today = dayKey();
+  if (rangeSel === 'w1') { const from = mondayOf(today), n = daysBetween(from, today) + 1; return { kind: 'w1', from, to: today, last: addDays(from, 6), now: true, at: 'w tym tygodniu', days: n, prev: { from: addDays(from, -7), to: addDays(from, n - 8) }, than: 'poprzedniego tygodnia', note: 'Tydzień jeszcze trwa, dlatego porównuję go z takim samym początkiem poprzedniego.' }; }
   if (rangeSel === 'w12' || rangeSel === 'y') { const from = rangeSel === 'w12' ? addDays(mondayOf(today), -77) : `${monthStep(monthKey(today), -11)}-01`, n = daysBetween(from, today) + 1; return { kind: rangeSel, from, to: today, now: true, at: rangeSel === 'w12' ? 'w ostatnich 12 tygodniach' : 'w ostatnich 12 miesiącach', days: n, prev: { from: addDays(from, -n), to: addDays(from, -1) }, than: 'poprzedniego okresu', note: 'Zmiana dotyczy poprzedniego okresu o tej samej długości.' }; }
   const m = rangeSel || monthKey(today), last = monthLast(m), now = m === monthKey(today), to = now ? today : last, q = +m.slice(5) - 1, p = monthStep(m, -1), pq = +p.slice(5) - 1, n = daysBetween(`${m}-01`, to) + 1, pTo = now && to < last ? addDays(`${p}-01`, n - 1) : monthLast(p);
   return { kind: 'm', m, from: `${m}-01`, to, last, now, at: `${MONTH_IN[q]} ${m.slice(0, 4)}`, days: n, prev: { from: `${p}-01`, to: pTo < monthLast(p) ? pTo : monthLast(p) }, than: MONTH_OF[pq], note: now && to < last ? `Miesiąc jeszcze trwa, dlatego porównuję go z takim samym początkiem ${MONTH_OF[pq]}.` : `Zmiana dotyczy ${MONTH_OF[pq]}.` };
@@ -55,7 +56,7 @@ function rangePicker(r) {
   const now = monthKey(dayKey()), first = monthKey(firstDay()), months = []; for (let m = now; m >= first && months.length < 120; m = monthStep(m, -1)) months.push(m);
   if (r.kind === 'm' && !months.includes(r.m)) months.push(r.m);
   const arrow = (n, label, off) => `<button class="round small" data-a="monthstep" data-v="${n}" aria-label="${label}" ${off ? 'disabled' : ''}>${n < 0 ? '‹' : '›'}</button>`;
-  return `<div class="monthpick">${arrow(-1, 'Poprzedni miesiąc', r.kind === 'm' && r.m <= first)}<select data-change="range" aria-label="Okres analizy"><optgroup label="Miesiąc">${months.map(m => `<option value="${m}" ${r.m === m ? 'selected' : ''}>${capital(monthName(m))}</option>`).join('')}</optgroup><optgroup label="Dłuższy okres"><option value="w12" ${r.kind === 'w12' ? 'selected' : ''}>Ostatnie 12 tygodni</option><option value="y" ${r.kind === 'y' ? 'selected' : ''}>Ostatnie 12 miesięcy</option></optgroup></select>${arrow(1, 'Następny miesiąc', r.kind !== 'm' || r.m >= now)}</div>`;
+  return `<div class="monthpick">${arrow(-1, 'Poprzedni miesiąc', r.kind === 'm' && r.m <= first)}<select data-change="range" aria-label="Okres analizy"><optgroup label="Teraz"><option value="w1" ${r.kind === 'w1' ? 'selected' : ''}>Bieżący tydzień</option></optgroup><optgroup label="Miesiąc">${months.map(m => `<option value="${m}" ${r.m === m ? 'selected' : ''}>${capital(monthName(m))}</option>`).join('')}</optgroup><optgroup label="Dłuższy okres"><option value="w12" ${r.kind === 'w12' ? 'selected' : ''}>Ostatnie 12 tygodni</option><option value="y" ${r.kind === 'y' ? 'selected' : ''}>Ostatnie 12 miesięcy</option></optgroup></select>${arrow(1, 'Następny miesiąc', r.kind !== 'm' || r.m >= now)}</div>`;
 }
 // Dzieli okres na dni, tygodnie (przycięte do okresu) albo miesiące
 function slices(r, by) {
@@ -75,8 +76,8 @@ function insights(moves, r) {
     const load = muscleLoad(str, Math.max(1, r.days / 7)), order = ['uda', 'posladki', 'plecy', 'klatka', 'barki', 'brzuch'].sort((x, y) => load[x] - load[y]);
     if (load[order[0]] < load[order[5]] * 0.4) out.push(`Najmniej pracy przypadło na: ${MUSCLE_NAMES[order[0]]}, a najwięcej na: ${MUSCLE_NAMES[order[5]]}.${r.now ? ' Przy zamianie ćwiczeń wybieraj warianty na słabszą partię.' : ''}`);
     if (str.filter(l => /ciężko/i.test(l.feel || '')).length > str.length / 2) out.push(`Ponad połowa treningów była za trudna.${r.now ? ' Zostań na tym tygodniu dłużej albo wybierz krótszą wersję.' : ''}`);
-    const byName = {}; [...str].reverse().forEach(l => array(l.ex).forEach(e => { const s = bestSet(e); if (s) (byName[e.name] = byName[e.name] || []).push(setScore(e, s)); }));
-    const up = Object.entries(byName).filter(([, v]) => v.length > 1 && v[v.length - 1] > v[0]).map(([n]) => n); if (up.length) out.push(`Siła wzrosła w ${plural(up.length, 'ćwiczeniu', 'ćwiczeniach', 'ćwiczeniach')}, między innymi: ${nm(up[0])}.`);
+    const byName = {}; [...str].reverse().forEach(l => array(l.ex).forEach(e => { const s = bestSet(e); if (s) (byName[`${libId(e)}~${variantOf(e)}`] ??= []).push(setScore(e, s)); }));
+    const up = Object.entries(byName).filter(([, v]) => v.length > 1 && v[v.length - 1] > v[0]).map(([n]) => n); if (up.length) out.push(`Siła wzrosła w ${plural(up.length, 'ćwiczeniu', 'ćwiczeniach', 'ćwiczeniach')}, między innymi: ${nameOf(up[0].split('~')[0])}.`);
   }
   if (now.length >= 8) { const n7 = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'], c = Array(7).fill(0); now.forEach(m => { c[(fromKey(m.day).getDay() + 6) % 7]++; }); const i = c.indexOf(Math.max(...c)); if (c[i] >= now.length / 4) out.push(`Najwięcej aktywności wypadło w dzień: ${n7[i]}.`); }
   const st = daysIn(r).map(stepsOn).filter(Boolean); if (st.length >= 5) { const avg = Math.round(mean(st)); out.push(avg >= settings.stepGoal ? `Średnia to ${pl(avg, 0)} kroków dziennie, czyli cel został osiągnięty.` : `Średnia to ${pl(avg, 0)} kroków dziennie.${r.now ? ' Najłatwiej dodać 10 minut spaceru, czyli około 1000 kroków.' : ''}`); }
@@ -85,34 +86,30 @@ function insights(moves, r) {
 // Miesiąc jako zwykły kalendarz, dłuższy okres jako kolejne tygodnie
 function moveCalendar(r, minutesOn) {
   const cls = k => { const v = minutesOn[k] || 0; return k > dayKey() ? 'off' : v >= 30 ? 'c3' : v >= 15 ? 'c2' : v ? 'c1' : ''; }, active = daysIn(r).filter(k => minutesOn[k]).length, label = `Kalendarz ruchu, liczba aktywnych dni: ${active}`;
-  if (r.kind === 'm') return `<div class="monthcal" role="img" aria-label="${label}">${['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map(d => `<b>${d}</b>`).join('')}${'<span class="none"></span>'.repeat((fromKey(r.from).getDay() + 6) % 7)}${slices(r, 'day').map(d => `<span class="${cls(d.from)}">${d.label}</span>`).join('')}</div>`;
+  if (r.kind === 'm' || r.kind === 'w1') return `<div class="monthcal" role="img" aria-label="${label}">${['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map(d => `<b>${d}</b>`).join('')}${'<span class="none"></span>'.repeat((fromKey(r.from).getDay() + 6) % 7)}${slices(r, 'day').map(d => `<span class="${cls(d.from)}">${d.label}</span>`).join('')}</div>`;
   const list = []; for (let w = mondayOf(r.from); w <= r.to; w = addDays(w, 7)) list.push(w);
   return `<div class="cal" style="grid-template-columns:repeat(${list.length},1fr);gap:${list.length > 20 ? 2 : 4}px" role="img" aria-label="${label}">${list.map(w => `<div>${Array.from({ length: 7 }, (_, i) => `<i class="${cls(addDays(w, i))}"></i>`).join('')}</div>`).join('')}</div>`;
 }
 
 function analysisPage() {
   const moves = allMoves(), r = range();
-  if (!moves.length && !Object.keys(days).length && !Object.keys(health.checkins).length) return `<div class="page"><h1>Analiza</h1><div class="empty"><img src="k2-07.webp" alt="Koksik czeka z łapami przy pyszczku"><p class="soft">Po pierwszym treningu lub spacerze zobaczysz tutaj trendy, obciążenie mięśni i wnioski. Koksik twierdzi, że analizuje już teraz.</p></div>${goalCard()}</div>`;
+  if (!moves.length && !Object.keys(days).length && !Object.keys(health.checkins).length) return `<div class="page"><h1>Analiza</h1><div class="empty"><img src="k2-07.webp" alt="Koksik czeka z łapami przy pyszczku"><p class="soft">Po pierwszym treningu lub spacerze zobaczysz tutaj trendy, obciążenie mięśni i wnioski. Koksik twierdzi, że analizuje już teraz.</p></div>${aimsBlock()}${goalCard()}</div>`;
   const inside = moves.filter(m => inRange(m.day, r)), older = moves.some(m => m.day <= r.prev.to), before = older ? moves.filter(m => inRange(m.day, r.prev)) : [], logsIn = inside.filter(m => m.strength).map(m => m.log), minutesOn = {}; moves.forEach(m => { minutesOn[m.day] = (minutesOn[m.day] || 0) + m.minutes; });
-  const lifts = {}; logsIn.forEach(l => array(l.ex).forEach(e => { const s = bestSet(e); if (s) (lifts[e.name] = lifts[e.name] || []).unshift({ e, s, k: logDay(l) }); }));
-  const liftNames = Object.keys(lifts).sort((a, b) => lifts[b].length - lifts[a].length), shown = lifts[liftName] ? liftName : liftNames[0] || ''; let lift = '';
-  if (shown) {
-    const rows = lifts[shown], loaded = rows.some(x => +x.s.kg), time = rows[0].e.type === 'time', val = x => (time ? +x.s.seconds || 0 : loaded ? (+x.s.kg || 0) * (+x.s.reps || 0) : x.e.type === 'steps' ? +x.s.steps || 0 : +x.s.reps || 0), text = x => `${fromKey(x.k).toLocaleDateString('pl-PL')}: ${time ? `${x.s.seconds} s` : `${x.s.reps || x.s.steps || 0} powtórzeń`}${+x.s.kg ? ` z ciężarem ${pl(x.s.kg)} kg` : ''}`;
-    lift = `<h2>Postęp w ćwiczeniu</h2><p class="mute">${time ? 'Najdłuższa seria w sekundach.' : loaded ? 'Najlepsza seria: ciężar jednego hantla razy powtórzenia.' : 'Najwięcej powtórzeń w serii.'}</p><label class="select"><span class="mute">Ćwiczenie</span><select id="lift" data-change="lift">${liftNames.map(n => `<option value="${esc(n)}" ${n === shown ? 'selected' : ''}>${esc(nm(n))}</option>`).join('')}</select></label>${lineChart(rows.map(x => ({ k: x.k, v: val(x), tip: text(x) })), { name: `Postęp: ${nm(shown)}`, digits: 0 })}`;
-  }
+  const seen = {}; logsIn.forEach(l => array(l.ex).forEach(e => { if (array(e.sets).some(isWork)) seen[libId(e)] = (seen[libId(e)] || 0) + 1; }));
+  const lift = Object.keys(seen).length ? `<h2>Postępy w ćwiczeniach</h2><p class="mute">Trend porównuje ten sam wariant wykonania. Dotknij ćwiczenia, aby zobaczyć historię.</p>${Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => `<button class="pickrow" data-a="exopen" data-v="${esc(id)}">${artMini(libById(id).name)}<span><b>${esc(nameOf(id))}</b><span class="mute">${plural(n, 'trening', 'treningi', 'treningów')} w okresie</span></span><span class="tr">${trendChip(trendOf(id))}</span></button>`).join('')}<button class="btn line foot" data-a="lib">Wszystkie ćwiczenia</button>` : '';
   const overview = () => {
     const kcalOk = weightKg() || inside.some(m => m.kcal), avg = Math.round(dailyAvg(r, stepsOn)), avgB = Math.round(dailyAvg(r.prev, stepsOn)), act = (list => new Set(list.map(m => m.day)).size), delta = (a, b, ok = older) => (ok ? `<span class="mute">${a === b ? 'bez zmian' : `${a > b ? '+' : '−'}${pl(Math.abs(a - b), 0)} wobec ${r.than}`}</span>` : ''), st = list => list.filter(m => m.strength), aer = list => sum(list.filter(m => !m.strength && m.walk.kind !== 'Joga'), m => m.minutes);
     const word = (n, ...w) => plural(n, ...w).replace(/^\S+ /, ''), kpi = [[st(inside).length, word(st(inside).length, 'trening siłowy', 'treningi siłowe', 'treningów siłowych'), delta(st(inside).length, st(before).length)], [aer(inside), 'minut marszu i bieżni', delta(aer(inside), aer(before))], [act(inside), word(act(inside), 'dzień z ruchem', 'dni z ruchem', 'dni z ruchem'), delta(act(inside), act(before))], [avg || '–', 'kroków dziennie', avg ? delta(avg, avgB, !!avgB) : '<span class="mute">brak danych</span>'], [kcalOk ? sum(inside, m => m.kcal) : '–', 'kcal aktywnych', kcalOk ? delta(sum(inside, m => m.kcal), sum(before, m => m.kcal)) : '<span class="mute">podaj wagę w ustawieniach</span>'], [sum(inside, m => m.minutes), 'minut ruchu razem', delta(sum(inside, m => m.minutes), sum(before, m => m.minutes))]];
     const by = r.kind === 'y' ? 'month' : 'week', part = slices(r, by).map(s => { const l = inside.filter(m => inRange(m.day, s)); return { ...s, s: sum(l.filter(m => m.strength), m => m.minutes), o: sum(l.filter(m => !m.strength), m => m.minutes), n: l.filter(m => m.strength).length, kcal: sum(l, m => m.kcal), steps: sum(daysIn(s), stepsOn) }; }), tips = insights(moves, r);
-    const extra = r.now ? `${goalCard()}\n${planCard()}` : '';
+    const extra = r.now ? `${aimsBlock()}\n${goalCard()}\n${planCard()}` : '';
     if (!inside.length && !avg) return `<p class="soft" style="margin:18px 0">${capital(r.at)} nie ma wpisów o ruchu.</p>${extra}`;
     return `<div class="kpis">${kpi.map(([v, t, d]) => `<div class="cell"><b class="big">${typeof v === 'number' ? pl(v, 0) : v}</b><span>${t}</span>${d}</div>`).join('')}</div>${older ? `<p class="mute">${r.note}</p>` : ''}
     <h2>Wnioski</h2>${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p class="soft">${r.now ? 'Wnioski pojawią się, gdy wpisów będzie więcej. Teraz byłyby zgadywaniem.' : 'W tym okresie jest za mało wpisów, aby wyciągać wnioski.'}</p>`}
     <h2>Minuty ruchu</h2><p class="legend"><span><i style="background:#7fae22"></i>Treningi siłowe</span><span><i style="background:#3f93d6"></i>Spacery, bieżnia i inne</span></p>${columns(part.map(x => ({ label: x.label, tip: `${x.full}: ${x.s} min treningów i ${x.o} min innych aktywności`, parts: [{ v: x.s, color: '#7fae22' }, { v: x.o, color: '#3f93d6' }] })), { name: `Minuty ruchu ${r.at}` })}
     <h2>Kalendarz ruchu</h2>${moveCalendar(r, minutesOn)}<p class="legend"><span><i class="c1"></i>do 15 min</span><span><i class="c2"></i>15–29 min</span><span><i class="c3"></i>od 30 min</span></p>
-    ${treadmillCard(r)}${extra}
+    ${regularBlock(r)}${treadmillCard(r)}${extra}
     ${logsIn.length ? `<details class="data"><summary>Lista treningów (${logsIn.length})</summary>${logList(logsIn)}</details>` : ''}<details class="data"><summary>Dane w tabeli</summary><div class="scroll"><table><thead><tr><th>${by === 'month' ? 'Miesiąc' : 'Dni'}</th><th>Treningi</th><th>Minuty</th><th>kcal</th><th>Kroki</th></tr></thead><tbody>${part.filter(x => x.from <= dayKey()).reverse().map(x => `<tr><td>${x.full}</td><td>${x.n}</td><td>${x.s + x.o}</td><td>${pl(x.kcal, 0)}</td><td>${pl(x.steps, 0)}</td></tr>`).join('')}</tbody></table></div></details>`;
   };
-  return `<div class="page an"><div class="row"><h1>Analiza</h1><button class="text" data-a="tab" data-v="more">Historia</button></div>${rangePicker(r)}<div class="tabs" role="group" aria-label="Rodzaj analizy">${[['overview', 'Przegląd'], ['strength', 'Siła'], ['muscles', 'Mięśnie'], ['health', 'Zdrowie']].map(([id, t]) => `<button data-a="stat" data-v="${id}" aria-pressed="${statTab === id}">${t}</button>`).join('')}</div>
+  return `<div class="page an"><div class="row"><h1>Analiza</h1><button class="text" data-a="tab" data-v="more">Historia</button></div><div class="two askrow"><button class="btn line" data-a="ask">Zapytaj trenera</button><button class="btn line" data-a="reports">Raporty</button></div>${rangePicker(r)}<div class="tabs" role="group" aria-label="Rodzaj analizy">${[['overview', 'Przegląd'], ['strength', 'Siła'], ['muscles', 'Mięśnie'], ['health', 'Zdrowie']].map(([id, t]) => `<button data-a="stat" data-v="${id}" aria-pressed="${statTab === id}">${t}</button>`).join('')}</div>
     ${statTab === 'strength' ? strengthTab(lift, r) : statTab === 'muscles' ? musclesTab(r) : statTab === 'health' ? healthAnalysis(r) : overview()}</div>`;
 }

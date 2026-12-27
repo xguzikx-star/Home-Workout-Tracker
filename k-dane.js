@@ -149,7 +149,7 @@ const BY_NAME = Object.fromEntries(Object.entries(EX).flatMap(([id, e]) => [[e.n
 const idOf = e => e.exId || BY_NAME[e.name] || '';
 // Ćwiczenia spoza programu rozpoznajemy po nazwie, a dopiero potem po grupie
 const NAME_RULES = [[/wspięcia/i, ['lydki']], [/prostowanie ramion|triceps/i, ['triceps']], [/uginanie|curl/i, ['biceps', 'przedramiona']], [/side plank|deska bokiem|desce bokiem|russian|rotacj|pallof|suitcase|skośn|na skos|wycieraczki|chop|rowerek/i, ['skosy', 'brzuch']], [/martwy ciąg/i, ['tyl', 'posladki']], [/pompki/i, ['klatka', 'triceps']], [/wyciskanie hantli|wyciskanie taśmy|rozpiętki/i, ['klatka', 'triceps']], [/podciąganie|zwis|ściąganie/i, ['plecy', 'biceps']]];
-const musclesOf = e => { const known = MUSCLES[idOf(e)]; if (known) return known; if (/Mobilność|Rozciąganie/.test(e.group || '')) return [[], [], '']; const rule = NAME_RULES.find(([re]) => re.test(e.name || '')); return [rule ? rule[1] : GROUPS[e.group] ? [GROUPS[e.group]] : [], [], '']; };
+const musclesOf = e => { const known = MUSCLES[idOf(e)], c = libOf(e); if (!c.unknown && (c.custom || c.edited || !known)) return [c.main, c.help, known ? known[2] : '']; if (known) return known; if (/Mobilność|Rozciąganie/.test(e.group || '')) return [[], [], '']; const rule = NAME_RULES.find(([re]) => re.test(e.name || '')); return [rule ? rule[1] : GROUPS[e.group] ? [GROUPS[e.group]] : [], [], '']; };
 function musclesAll(ex) {
   const main = [...new Set(ex.flatMap(e => musclesOf(e)[0]))];
   return [main, [...new Set(ex.flatMap(e => musclesOf(e)[1]))].filter(m => !main.includes(m))];
@@ -171,7 +171,7 @@ const weekInfo = () => program().weeks[season.week - 1];
 // Krótkie treningi uzupełniające (extra) nie przesuwają programu
 const mineLog = l => !l.extra && (!l.season || !season.id || l.season === season.id);
 const inWeek = k => k >= season.weekStart && k < addDays(season.weekStart, 7);
-const doneSets = l => array(l.ex).reduce((n, e) => n + array(e.sets).filter(s => s.done && !s.warmup).length, 0);
+const doneSets = l => array(l.ex).reduce((n, e) => n + array(e.sets).filter(isWork).length, 0);
 const weekLogs = () => logs.filter(l => inWeek(logDay(l)) && mineLog(l) && doneSets(l) > 0);
 const weekWalks = () => walks.filter(w => inWeek(String(w.date).slice(0, 10)));
 const seasonLogs = () => logs.filter(l => logDay(l) >= season.start && mineLog(l) && doneSets(l) > 0);
@@ -198,7 +198,7 @@ function beginSeason(start, id = 'powrot') {
 }
 const programDone = () => !program().loop && (!!season.done || (season.week === program().weeks.length && weekLogs().length >= weekInfo().goal));
 const nextWorkout = () => program().workouts[seasonLogs().filter(l => l.program).length % weekInfo().pool];
-const longBreak = () => { const last = seasonLogs().map(logDay).sort().pop(); return !!last && daysBetween(last, dayKey()) > 10; };
+const longBreak = () => { const last = strengthDays().pop(); return !!last && daysBetween(last, dayKey()) > 10; };
 
 // Poziom ustawia punkt startowy: warianty ćwiczeń, ciężary, powtórzenia i liczbę serii. Każdą z tych rzeczy można potem zmienić osobno.
 const LEVELS = {
@@ -225,7 +225,7 @@ const planSets = () => { const w = weekInfo(), n = lvl(); return Math.min(4, w.s
 function makeExercise(slot, count, only) {
   const lv = level(slot), id = only || lv.id, e = EX[id], same = id === lv.id, kg = same ? lv.kg : e.kg ? weightList()[0] : 0, reps = same ? lv.reps : e.time || e.base || 8;
   return {
-    id: uid(), slot, exId: id, up: same && lv.up, tempo: same && lv.tempo && !e.time, name: (kg && e.loaded) || e.name, group: e.group, gear: kg ? 'Hantle' : e.gear, type: e.time ? 'time' : 'reps', rest: program().rest || REST, note: '',
+    id: uid(), lib: libByName((kg && e.loaded) || e.name).id, slot, exId: id, up: same && lv.up, tempo: same && lv.tempo && !e.time, name: (kg && e.loaded) || e.name, group: e.group, gear: kg ? 'Hantle' : e.gear, type: e.time ? 'time' : 'reps', rest: object0(settings.rest)[libByName((kg && e.loaded) || e.name).id] ?? (program().rest || REST), note: '',
     ...(e.gear === 'Taśma' ? { band: lv.band } : {}),
     equipment: kg ? 'dumbbells' : e.gear === 'Taśma' ? 'band' : 'bodyweight', loadMode: kg ? 'per_item' : 'none', implementCount: e.pair || (kg && e.loaded) ? 2 : 1,
     sideMode: e.side ? 'per_side' : 'together',
@@ -243,7 +243,7 @@ function programWorkout(mode, id) {
   return { name: w.name, focus: `${program().name} · tydzień ${season.week}`, program: w.id, short, energy: mode, ex: short ? buildWorkout(w.short, 1, -1) : buildWorkout(w.ex, planSets(), easier ? 1 : 0) };
 }
 function estimate(ex) {
-  const sec = ex.reduce((t, e) => t + e.sets.reduce((s, x) => s + (x.seconds || (x.reps || 0) * (e.tempo ? 4.5 : 3)) * (e.sideMode === 'per_side' ? 2 : 1) + (e.rest || REST), 0), 0);
+  const sec = ex.reduce((t, e) => t + e.sets.reduce((s, x) => s + (x.seconds || (x.reps || 0) * (e.tempo ? 4.5 : 3)) * (e.sideMode === 'per_side' ? 2 : 1) + (e.rest ?? REST), 0), 0);
   return Math.max(5, Math.round((sec + ex.length * 15) / 60));
 }
 
@@ -307,8 +307,5 @@ function parseHealth(text) {
   return out;
 }
 // Najlepsza seria: najpierw ciężar, potem powtórzenia lub czas
-const setScore = (e, s) => (+s.kg || 0) * 1000 + (e.type === 'time' ? +s.seconds || 0 : e.type === 'steps' ? +s.steps || 0 : +s.reps || 0);
-const bestSet = e => array(e.sets).filter(s => s.done && !s.warmup).sort((a, b) => setScore(e, b) - setScore(e, a))[0];
-function recordsIn(ex) {
-  return ex.filter(e => { const b = bestSet(e); if (!b) return false; const old = logs.flatMap(l => array(l.ex).filter(x => x.name === e.name).map(x => ({ x, b: bestSet(x) }))).filter(o => o.b); return old.length > 0 && old.every(o => setScore(o.x, o.b) < setScore(e, b)); }).map(e => e.name);
-}
+const setScore = (e, s) => loadKg(e, s) * 1000 + (e.type === 'time' ? +s.seconds || 0 : e.type === 'steps' ? +s.steps || 0 : +s.reps || 0);
+const bestSet = e => array(e.sets).filter(s => isWork(s) && !has(s, 'zmiana')).sort((a, b) => setScore(e, b) - setScore(e, a))[0];

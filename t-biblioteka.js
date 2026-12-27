@@ -1,0 +1,310 @@
+'use strict';
+/* Centralna biblioteka ćwiczeń.
+   lib   – stały identyfikator ćwiczenia (np. „goblet”), wspólny dla wszystkich planów i treningów,
+   planEx – identyfikator wystąpienia w planie, run – identyfikator wykonania w konkretnym treningu,
+   variantOf() – identyfikator wariantu wykonania: sposób liczenia ciężaru, strony, guma i tempo.
+   Wyniki porównujemy tylko w obrębie tego samego ćwiczenia i tego samego wariantu. */
+
+// Każda zmiana danych unieważnia pamięć podręczną obliczeń
+let dataStamp = 0;
+{ const raw = store.set.bind(store), del = store.del.bind(store); store.set = (k, v) => { dataStamp++; return raw(k, v); }; store.del = k => { dataStamp++; del(k); }; }
+
+// Wzorce ruchu: nazwa, technika, najczęstsze błędy, oddech, tempo
+const PATTERNS = {
+  przysiad: ['Przysiad', ['Ustaw stabilnie całe stopy i lekko napnij brzuch.', 'Zginaj jednocześnie biodra i kolana, a kolana prowadź w kierunku palców stóp.', 'Wstań, naciskając całymi stopami na podłogę.'], ['Pięty odrywają się od podłogi.', 'Kolana uciekają do środka.', 'Plecy zaokrąglają się na dole.'], 'Wdech w drodze w dół, wydech przy wstawaniu.', 'Około 2–3 sekundy w dół i sekunda w górę.'],
+  wykrok: ['Praca jednej nogi', ['Ustaw stopy tak szeroko, aby łatwo utrzymać równowagę.', 'Obniżaj biodra pionowo i kontroluj kolano przedniej nogi.', 'Wróć, naciskając całą stopą pracującej nogi, i zrób tyle samo na drugą stronę.'], ['Stopy stoją w jednej linii i trudno o równowagę.', 'Odbijasz się tylną nogą zamiast pracować przednią.', 'Tułów mocno pochyla się do przodu.'], 'Wdech w drodze w dół, wydech przy powrocie.', 'Około 2 sekundy w dół i sekunda w górę.'],
+  zawias: ['Zgięcie w biodrach', ['Stań stabilnie i lekko ugnij kolana.', 'Cofaj biodra z prostymi plecami i prowadź ciężar blisko nóg.', 'Wróć przez wyprost bioder, bez odchylania się do tyłu.'], ['Plecy zaokrąglają się pod ciężarem.', 'Ruch zamienia się w przysiad.', 'Ciężar odsuwa się od nóg.'], 'Wdech przy cofaniu bioder, wydech przy prostowaniu.', 'Około 3 sekundy w dół i sekunda w górę.'],
+  most: ['Unoszenie bioder', ['Postaw całe stopy na szerokość bioder.', 'Unieś biodra przez napięcie pośladków i nie wypychaj żeber w górę.', 'Zatrzymaj ruch na chwilę i powoli opuść biodra.'], ['Dolne plecy wyginają się na górze.', 'Ruch wychodzi z pleców, a nie z pośladków.', 'Stopy stoją za daleko i pracuje głównie tył ud.'], 'Wydech przy unoszeniu bioder.', 'Sekunda w górę, sekunda zatrzymania i 2 sekundy w dół.'],
+  biodro: ['Odwodzenie i prostowanie biodra', ['Ustaw miednicę stabilnie i lekko napnij brzuch.', 'Prowadź nogę spokojnie i nie obracaj tułowia.', 'Wracaj powoli i utrzymuj napięcie gumy.'], ['Miednica odchyla się razem z nogą.', 'Guma ściąga nogę z powrotem bez kontroli.', 'Zakres jest większy, niż pozwala na to stabilny tułów.'], 'Wydech przy odsuwaniu nogi.', 'Sekunda na zewnątrz i 2 sekundy z powrotem.'],
+  pchaniePoziome: ['Wypychanie przed siebie', ['Ustaw dłonie stabilnie i napnij brzuch oraz pośladki.', 'Uginaj łokcie z kontrolą i prowadź je lekko w tył.', 'Odepchnij się lub wypchnij ciężar bez szarpania.'], ['Biodra opadają lub idą w górę.', 'Łokcie rozchodzą się na boki pod kątem prostym.', 'Barki unoszą się do uszu.'], 'Wdech przy opuszczaniu, wydech przy wypychaniu.', 'Około 2 sekundy w dół i sekunda w górę.'],
+  pchaniePionowe: ['Wypychanie nad głowę', ['Napnij brzuch i ustaw nadgarstki nad łokciami.', 'Wypchnij ciężar nad głowę płynnym ruchem.', 'Opuszczaj go powoli do wysokości barków.'], ['Dolne plecy wyginają się przy wyciskaniu.', 'Ciężar ucieka przed głowę.', 'Barki unoszą się do uszu.'], 'Wydech przy wypychaniu.', 'Sekunda w górę i 2 sekundy w dół.'],
+  przyciaganiePoziome: ['Przyciąganie do siebie', ['Ustaw stabilny tułów, a barki trzymaj z dala od uszu.', 'Prowadź łokcie wzdłuż tułowia w stronę bioder.', 'Wracaj powoli i nie zaokrąglaj pleców.'], ['Tułów szarpie się razem z ciężarem.', 'Ruch zaczyna się od dłoni, a nie od łokci.', 'Barki unoszą się do uszu.'], 'Wydech przy przyciąganiu.', 'Sekunda do siebie i 2 sekundy z powrotem.'],
+  przyciaganiePionowe: ['Ściąganie z góry', ['Zacznij od ściągnięcia łopatek w dół.', 'Prowadź łokcie w dół, w stronę żeber.', 'Wracaj powoli, z kontrolą barków.'], ['Barki zostają przy uszach.', 'Tułów mocno odchyla się do tyłu.', 'Powrót jest gwałtowny.'], 'Wydech przy ściąganiu.', 'Sekunda w dół i 2–3 sekundy w górę.'],
+  lopatki: ['Praca łopatek i tyłu barków', ['Stań stabilnie i ustaw barki z dala od uszu.', 'Rozchylaj ramiona i zbliżaj łopatki do siebie.', 'Wracaj powoli, bez puszczania napięcia.'], ['Barki unoszą się do uszu.', 'Tułów buja się przy ruchu.', 'Ciężar jest za duży i skraca zakres.'], 'Wydech przy rozchylaniu ramion.', 'Sekunda na zewnątrz i 2 sekundy z powrotem.'],
+  barkIzolacja: ['Unoszenie ramion', ['Stań stabilnie i lekko ugnij łokcie.', 'Unoś ramiona do wysokości barków.', 'Opuszczaj je powoli, bez bujania tułowiem.'], ['Tułów pomaga zamachem.', 'Ramiona idą wyraźnie powyżej barków.', 'Barki unoszą się do uszu.'], 'Wydech przy unoszeniu.', 'Sekunda w górę i 2–3 sekundy w dół.'],
+  biceps: ['Uginanie łokci', ['Trzymaj łokcie blisko tułowia i proste nadgarstki.', 'Ugnij ramiona bez bujania tułowiem.', 'Opuszczaj ciężar powoli do wygodnego wyprostu.'], ['Łokcie wędrują do przodu.', 'Tułów pomaga zamachem.', 'Opuszczanie jest zbyt szybkie.'], 'Wydech przy uginaniu.', 'Sekunda w górę i 2–3 sekundy w dół.'],
+  triceps: ['Prostowanie łokci', ['Ustaw ramiona i barki stabilnie.', 'Prostuj łokcie płynnie, bez gwałtownego blokowania stawu.', 'Wracaj powoli i utrzymuj napięcie.'], ['Łokcie rozchodzą się na boki.', 'Dolne plecy wyginają się przy ruchu nad głową.', 'Ruch wychodzi z barków, a nie z łokci.'], 'Wydech przy prostowaniu.', 'Sekunda na wyprost i 2 sekundy z powrotem.'],
+  lydki: ['Wspięcia na palce', ['Stań stabilnie i rozłóż ciężar na całych stopach.', 'Unieś pięty wysoko i zatrzymaj ruch na chwilę.', 'Opuszczaj pięty powoli.'], ['Zakres ruchu jest skrócony.', 'Ciężar ucieka na zewnętrzną krawędź stóp.', 'Ruch zamienia się w podskakiwanie.'], 'Oddychaj swobodnie.', 'Sekunda w górę, sekunda zatrzymania i 2 sekundy w dół.'],
+  stabilizacja: ['Utrzymanie tułowia', ['Ustaw podpory stabilnie i napnij brzuch.', 'Utrzymuj plecy w naturalnym ustawieniu.', 'Zakończ serię, gdy nie możesz utrzymać pozycji.'], ['Dolne plecy zapadają się lub odrywają od maty.', 'Wstrzymujesz oddech.', 'Ruch jest za szybki, aby go kontrolować.'], 'Oddychaj spokojnie przez cały czas.', 'Ruch powolny, bez pośpiechu.'],
+  bokTulowia: ['Stabilizacja boczna i rotacja', ['Ustaw miednicę i żebra w jednej linii.', 'Nie pozwól, aby opór skręcił lub przechylił tułów.', 'Zrób tyle samo pracy na obie strony.'], ['Biodra opadają lub skręcają się.', 'Ruch wychodzi z ramion, a nie z tułowia.', 'Wstrzymujesz oddech.'], 'Wydech w najtrudniejszym momencie.', 'Ruch powolny i kontrolowany.'],
+  zgieciaBrzucha: ['Zgięcia tułowia i nóg', ['Połóż się stabilnie i zbliż dolne plecy do maty.', 'Pracuj brzuchem, bez ciągnięcia szyi.', 'Wracaj powoli i ogranicz zakres, gdy plecy się odrywają.'], ['Ręce ciągną głowę.', 'Nogi opadają zbyt nisko i plecy się wyginają.', 'Ruch odbywa się z rozpędu.'], 'Wydech przy napinaniu brzucha.', 'Sekunda w górę i 2 sekundy w dół.'],
+  noszenie: ['Noszenie ciężaru', ['Stań prosto i opuść barki.', 'Idź powoli, z napiętym brzuchem.', 'Nie przechylaj się w stronę ciężaru.'], ['Tułów przechyla się na bok.', 'Barki unoszą się do uszu.', 'Kroki są za długie i ciało się kołysze.'], 'Oddychaj spokojnie.', 'Równy, spokojny krok.'],
+  tetno: ['Ruch podnoszący tętno', ['Zacznij w spokojnym tempie.', 'Stawiaj stopy miękko i trzymaj prosty tułów.', 'Dopasuj tempo tak, aby móc mówić krótkimi zdaniami.'], ['Tempo jest za szybkie od pierwszych sekund.', 'Barki są napięte.', 'Lądowanie jest twarde i głośne.'], 'Oddychaj rytmicznie.', 'Tempo równe od początku do końca.'],
+  mobilnosc: ['Mobilność', ['Zacznij od małego, wygodnego zakresu.', 'Poruszaj się płynnie i bez szarpania.', 'Stopniowo zwiększaj zakres, jeśli ruch jest swobodny.'], ['Ruch jest wymuszony.', 'Tempo jest za szybkie.', 'Sąsiednie stawy przejmują cały ruch.'], 'Oddychaj spokojnie.', 'Powoli i płynnie.'],
+  rozciaganie: ['Rozciąganie', ['Wejdź powoli w pozycję lekkiego rozciągania.', 'Oddychaj spokojnie i nie sprężynuj.', 'Wyjdź z pozycji powoli i zmień stronę, jeśli trzeba.'], ['Zakres jest wymuszony.', 'Wstrzymujesz oddech.', 'Sprężynujesz na końcu ruchu.'], 'Wydłużaj wydech.', 'Pozycja bez ruchu.']
+};
+// id | nazwa | sprzęt | wzorzec | główne mięśnie | pomocnicze | trudność 1–3 | liczenie | cechy | inne nazwy
+// Sprzęt: h1 jeden hantel, h2 dwa hantle, g guma, gm mini band, gp guma z mocowaniem, m masa ciała lub mata, d drążek; + k krzesło lub stopień, + s ściana
+// Liczenie: T razem, S na stronę, A naprzemiennie łącznie; z dopiskiem t czas, k kroki
+// Cechy: K klęk, N podpór na dłoniach, G ramiona nad głową, J skoki, L leżenie, B równowaga, P głębsze zgięcie kolan
+const CAT_ROWS = `
+przysiad-krzeslo|Przysiad do krzesła|m+k|przysiad|uda,posladki|brzuch|1|T|P|Siad do krzesła
+przysiad-masa|Przysiady bez obciążenia|m|przysiad|uda,posladki|brzuch|1|T|P|Przysiad bez obciążenia;Przysiady
+goblet|Goblet squat|h1|przysiad|uda,posladki|brzuch|2|T|P|Goblet
+przysiad-hantel|Przysiad z hantlem|h1|przysiad|uda,posladki|brzuch|2|T|P|Przysiad z hantlami
+sumo|Przysiad sumo|h1|przysiad|uda,posladki|brzuch|2|T|P|
+przysiad-miniband|Przysiad z miniband|gm|przysiad|uda,posladki|brzuch|1|T|P|Przysiad z mini bandem
+wall-sit|Wall sit|m+s|przysiad|uda|posladki|2|Tt|P|Krzesełko przy ścianie
+wykrok-tyl|Wykrok w tył|h2|wykrok|uda,posladki|brzuch|2|S|B,P|Wykroki w tył;Zakroki z hantlami
+zakrok|Zakroki bez obciążenia|m|wykrok|uda,posladki|brzuch|2|S|B,P|Zakrok
+wykroki-chodzone|Wykroki chodzone|h2|wykrok|uda,posladki|brzuch|3|A|B,P|
+bulgar|Przysiad bułgarski|h2+k|wykrok|uda,posladki|brzuch|3|S|B,P|Bułgar;Bulgarian split squat
+wejscie-hantle|Wejście na podwyższenie|h2+k|wykrok|uda,posladki|lydki|2|S|B,P|Step up;Wejścia na podwyższenie
+wejscie|Wejście na stopień bez obciążenia|m+k|wykrok|uda,posladki|lydki|1|S|B,P|Wejście na stopień
+przywodzenie-stojac|Przywodzenie nogi z taśmą — stojąc|gp|biodro|uda||2|S|B|
+rdl|Rumuński martwy ciąg|h2|zawias|tyl,posladki|plecy|2|T||RDL;Martwy ciąg rumuński
+martwy-hantle|Martwy ciąg z hantlami|h2|zawias|tyl,posladki|plecy,uda|2|T||Martwy ciąg
+martwy-sumo|Martwy ciąg sumo|h1|zawias|posladki,tyl|uda,plecy|2|T|P|
+rdl-jednonoz|Martwy ciąg na jednej nodze z hantlem|h1!|zawias|tyl,posladki|brzuch|3|S|B|Single leg RDL
+martwy-guma|Martwy ciąg z długą gumą|g|zawias|tyl,posladki|plecy|1|T||
+most|Glute bridge|m|most|posladki|tyl,brzuch|1|T|L|Most biodrowy
+most-miniband|Glute bridge z miniband|gm|most|posladki|tyl,brzuch|1|T|L|Glute bridge z mini bandem
+most-tasma|Glute bridge z taśmą|g|most|posladki|tyl,brzuch|2|T|L|
+most-jednonoz|Most biodrowy jednonóż|m|most|posladki|tyl,brzuch|3|S|L|Glute bridge jednonóż;Single leg glute bridge
+hip-thrust|Hip thrust|h1+k|most|posladki|tyl,brzuch|2|T||Hip thrusty
+clamshell|Clamshell|gm|biodro|posladki||1|S|L|Clamshell z mini bandem;Muszelka
+donkey-kick|Donkey kick|gm|biodro|posladki|brzuch|1|S|K,N|
+fire-hydrant|Odwodzenie nogi w klęku — fire hydrant|gm|biodro|posladki|brzuch|1|S|K,N|Fire hydrant
+odwodzenie-stojac|Odwodzenie nogi z taśmą bokiem — stojąc|gm|biodro|posladki||1|S|B|
+odwodzenie-lezac|Odwodzenie nogi z taśmą bokiem — leżąc|gm|biodro|posladki||1|S|L|
+odwodzenie-skos|Odwodzenie nogi po skosie do tyłu|gm|biodro|posladki||2|S|B|
+odwodzenie-kolan|Odwodzenie kolan z mini bandem w siadzie|gm+k|biodro|posladki||1|T||
+kickback-stojac|Prostowanie nogi z taśmą do tyłu — stojąc|gm|biodro|posladki|tyl|1|S|B|
+kickback-klek|Prostowanie nogi z taśmą do tyłu — klęk podparty|gm|biodro|posladki|tyl|1|S|K,N|
+chod-bokiem|Chód bokiem z miniband|gm|biodro|posladki|uda|2|Tt||
+monster-bok|Monster walk bokiem|gm|biodro|posladki|uda|2|Sk||
+monster-przod|Monster walk przód–tył|gm|biodro|posladki|uda|2|Tk||Monster walk przód-tył
+monster-miniband|Monster walk z mini bandem|gm|biodro|posladki|uda|2|Tk||
+wioslo-hantle|Wiosłowanie hantlami|h2|przyciaganiePoziome|plecy|biceps,przedramiona,tyl|2|T||Wiosłowanie hantlami w opadzie
+wioslo-jednoracz|Wiosłowanie jednorącz|h1!+k|przyciaganiePoziome|plecy|biceps,przedramiona,skosy|2|S||Wiosłowanie hantlem jednorącz
+wioslo-podparcie|Wiosłowanie hantlem z podparciem|h1!+k|przyciaganiePoziome|plecy|biceps,przedramiona,skosy|2|S||
+wioslo-opad-tasma|Wiosłowanie w opadzie|g|przyciaganiePoziome|plecy|biceps|1|T||
+wioslo-siad|Wiosłowanie taśmą w siadzie|g|przyciaganiePoziome|plecy|biceps|1|T||
+wioslo-siad-otwarta|Wiosłowanie otwartą taśmą w siadzie|g|przyciaganiePoziome|plecy|biceps|1|T||
+wioslo-guma-stojac|Wiosłowanie długą gumą stojąc|gp|przyciaganiePoziome|plecy|biceps|1|T||Wiosłowanie w szarfach
+sciaganie-tasmy|Ściąganie taśmy do klatki|gp|przyciaganiePionowe|plecy|biceps|1|T|G|
+sciaganie-gumy|Ściąganie długiej gumy do klatki|gp|przyciaganiePionowe|plecy|biceps|1|T|G,K|
+sciaganie-lopatek|Ściąganie łopatek z taśmą|gp|przyciaganiePionowe|plecy||1|T|G|
+face-pull|Face pull|gp|lopatki|barki,plecy||1|T||
+face-pull-guma|Face pull z długą gumą|gp|lopatki|barki,plecy||1|T||
+pull-apart|Pull-apart z taśmą|g|lopatki|plecy,barki||1|T||Pull apart
+pull-apart-guma|Pull-apart z długą gumą|g|lopatki|plecy,barki||1|T||
+pull-apart-otwarta|Pull-apart z otwartą taśmą|g|lopatki|plecy,barki||1|T||
+rotacja-barku|Rotacja zewnętrzna barków otwartą taśmą|g|lopatki|barki||1|T||
+reverse-fly|Reverse fly|h2|lopatki|barki,plecy||2|T||Odwrotne rozpiętki
+odwodzenie-opad|Odwodzenie ramion w opadzie z hantlami|h2|lopatki|barki,plecy||2|T||
+superman|Superman|m|stabilizacja|plecy|posladki,tyl|1|T|L|
+pompki|Pompki|m|pchaniePoziome|klatka,triceps|barki,brzuch|3|T|N|Pompki klasyczne;Push up
+pompki-sciana|Pompki przy ścianie|m+s|pchaniePoziome|klatka,triceps|barki,brzuch|1|T||
+pompki-podwyzszenie|Pompki z rękami na podwyższeniu|m+k|pchaniePoziome|klatka,triceps|barki,brzuch|2|T|N|Pompki na podwyższeniu
+pompki-kolana|Pompki z kolan|m|pchaniePoziome|klatka,triceps|barki,brzuch|2|T|N,K|Pompki na kolanach;Pompki damskie
+wyciskanie-podloga|Wyciskanie hantli na podłodze|h2|pchaniePoziome|klatka,triceps|barki|2|T|L|Floor press
+wyciskanie-lezac|Wyciskanie hantli leżąc|h2|pchaniePoziome|klatka,triceps|barki|2|T|L|
+rozpietki|Rozpiętki|h2|pchaniePoziome|klatka|barki|2|T|L|
+wyciskanie-tasma|Wyciskanie taśmy|g|pchaniePoziome|klatka,triceps|barki|1|T||
+wyciskanie-otwarta|Wyciskanie otwartej taśmy przed klatkę|g|pchaniePoziome|klatka,triceps|barki|1|T||
+ohp|Wyciskanie nad głowę|h2|pchaniePionowe|barki,triceps|brzuch|2|T|G|
+ohp-siedzac|Wyciskanie nad głowę siedząc|h2+k|pchaniePionowe|barki,triceps|brzuch|2|T|G|
+ohp-stojac|Wyciskanie nad głowę stojąc|h2|pchaniePionowe|barki,triceps|brzuch|2|T|G|
+ohp-jednoracz|Wyciskanie jednorącz|h1!|pchaniePionowe|barki,triceps|skosy|2|S|G|
+arnold|Arnold press|h2|pchaniePionowe|barki,triceps|brzuch|3|T|G|
+unoszenie-bok|Unoszenie ramion bokiem — stojąc|h2|barkIzolacja|barki||1|T||Unoszenie ramion bokiem
+unoszenie-bok-siedzac|Unoszenie ramion bokiem — siedząc|h2+k|barkIzolacja|barki||1|T||
+unoszenie-przod|Unoszenie ramion przodem — jednocześnie|h2|barkIzolacja|barki||1|T||Unoszenie ramion przodem
+unoszenie-przod-naprzemian|Unoszenie ramion przodem — naprzemiennie|h2|barkIzolacja|barki||1|A||
+pompki-lopatkowe|Pompki łopatkowe przy ścianie|m+s|lopatki|barki|brzuch|1|T||
+biceps|Uginanie ramion — jednocześnie|h2|biceps|biceps|przedramiona|1|T||Uginanie ramion;Biceps curl
+biceps-naprzemian|Uginanie ramion — naprzemiennie|h2|biceps|biceps|przedramiona|1|A||
+biceps-jednoracz|Uginanie ramienia jednorącz|h1!|biceps|biceps|przedramiona|1|S||
+hammer|Hammer curl — jednocześnie|h2|biceps|biceps,przedramiona||1|T||Hammer curl
+hammer-naprzemian|Hammer curl — naprzemiennie|h2|biceps|biceps,przedramiona||1|A||
+biceps-tasma|Uginanie ramion z taśmą|g|biceps|biceps|przedramiona|1|T||
+biceps-guma|Uginanie ramion z długą gumą|g|biceps|biceps|przedramiona|1|T||
+triceps-glowa|Prostowanie ramion nad głową|h1|triceps|triceps||2|T|G|Triceps nad głową;French press
+kickback-triceps|Kickback triceps jednorącz|h1!|triceps|triceps||1|S||
+kickback-triceps-2|Kickback triceps oburącz|h2|triceps|triceps||1|T||
+triceps-tasma|Prostowanie ramion z taśmą|gp|triceps|triceps||1|T||
+triceps-otwarta|Prostowanie łokci z otwartą taśmą|g|triceps|triceps||1|S||
+wspiecia-hantle|Wspięcia na palce|h2|lydki|lydki||1|T||Wspięcia na palce z hantlami
+wspiecia|Wspięcia na palce bez obciążenia|m|lydki|lydki||1|T||
+plank|Plank|m|stabilizacja|brzuch|skosy,barki|2|Tt|N|Deska;Deska na przedramionach
+plank-kolana|Deska na kolanach|m|stabilizacja|brzuch|skosy|1|Tt|N,K|
+plank-barki|Deska z dotykaniem barków|m|stabilizacja|brzuch,skosy|barki|3|A|N|
+barki-podpor|Dotykanie barków w podporze|m|stabilizacja|brzuch,skosy|barki|3|A|N|
+dead-bug|Dead bug|m|stabilizacja|brzuch|skosy|1|S|L|Martwy robak
+bird-dog|Bird dog|m|stabilizacja|brzuch,plecy|posladki|1|S|K,N|
+hollow|Hollow body hold|m|stabilizacja|brzuch||3|Tt|L|Hollow hold
+semi-hollow|Semi hollow body|m|stabilizacja|brzuch||2|Tt|L|
+side-plank|Side plank|m|bokTulowia|skosy|brzuch,barki|3|St|N|Deska bokiem
+side-plank-kolana|Deska bokiem na kolanach|m|bokTulowia|skosy|brzuch,barki|1|St|N,K|
+side-plank-rotacje|Rotacje w desce bokiem|m|bokTulowia|skosy|brzuch,barki|3|S|N|
+pallof|Pallof press|gp|bokTulowia|skosy,brzuch||1|S||
+pallof-klek|Pallof press w klęku|gp|bokTulowia|skosy,brzuch||1|S|K|
+pallof-wykrok|Pallof press w wykroku|gp|bokTulowia|skosy,brzuch|uda|2|S|B|
+pallof-guma|Pallof press z długą gumą|gp|bokTulowia|skosy,brzuch||1|S||
+pallof-wykrok-guma|Pallof press w wykroku z długą gumą|gp|bokTulowia|skosy,brzuch|uda|2|S|B|
+rotacje-tasma|Rotacje tułowia z taśmą|gp|bokTulowia|skosy|brzuch|2|S||Woodchop z taśmą
+chop-klek|Half kneeling dumbbell chop|h1|bokTulowia|skosy,brzuch|barki|2|S|K|
+russian-twist|Russian twist|h1|bokTulowia|skosy,brzuch||2|A||Russian twisty
+wycieraczki|Wycieraczki – ugięte nogi|m|bokTulowia|skosy,brzuch||2|A|L|Wycieraczki - ugięte nogi
+heel-taps|Heel taps|m|zgieciaBrzucha|skosy,brzuch||1|A|L|
+rowerek|Rowerek (bicycle crunch)|m|zgieciaBrzucha|brzuch,skosy||2|A|L|Rowerek;Bicycle crunch
+rewersy|Rewersy (reverse crunch)|m|zgieciaBrzucha|brzuch||2|T|L|Reverse crunch;Rewersy
+nozyce|Nożyce nogami|m|zgieciaBrzucha|brzuch||2|Tt|L|Flutter kicks
+kolana-miniband|Przyciąganie kolan z miniband|gm|zgieciaBrzucha|brzuch|uda|2|A|L|
+kolana-zwis|Unoszenie kolan w zwisie na drążku|d|zgieciaBrzucha|brzuch|przedramiona|3|T|G|
+kolana-zwis-skos|Unoszenie kolan na skos w zwisie|d|zgieciaBrzucha|skosy,brzuch|przedramiona|3|A|G|
+suitcase|Suitcase carry z hantlem|h1!|noszenie|skosy,brzuch|przedramiona|1|St||Suitcase carry
+farmer|Spacer farmera z hantlami|h2|noszenie|przedramiona,brzuch|barki|1|Tt||Farmer walk
+mountain-climber|Mountain climber|m|tetno|brzuch|barki,uda|3|A|N|Mountain climbers
+bear-crawl|Bear crawl|m|tetno|brzuch,barki|uda|3|Tt|N|
+marsz-kolana|Marsz z wysokim unoszeniem kolan|m|tetno|uda|lydki,brzuch|1|Tt||
+pajacyki|Pajacyki|m|tetno|lydki,uda|barki|2|Tt|J|
+shadow-boxing|Shadow boxing|m|tetno|barki|brzuch|1|Tt||
+step-touch|Step touch|m|tetno|uda|lydki|1|Tt||
+podciaganie-neg|Podciąganie negatywne|d|przyciaganiePionowe|plecy,biceps|przedramiona|3|T|G|
+podciaganie-tasma|Podciąganie z pomocą taśmy|d|przyciaganiePionowe|plecy,biceps|przedramiona|3|T|G|
+lopatki-zwis|Ściąganie łopatek w zwisie|d|przyciaganiePionowe|plecy|przedramiona|2|T|G|
+zwis-aktywny|Zwis aktywny na drążku|d|przyciaganiePionowe|plecy,przedramiona||2|Tt|G|
+zwis|Zwis swobodny na drążku|d|przyciaganiePionowe|przedramiona|plecy|1|Tt|G|
+kostka|Ankle rocks — mobilizacja kostki|m|mobilnosc|||1|St||
+koci-grzbiet|Koci grzbiet|m|mobilnosc|||1|T|K,N|
+krazenia-bioder|Krążenia bioder|m|mobilnosc|||1|Tt||
+krazenia-ramion|Krążenia ramion|m|mobilnosc|||1|Tt||
+mob-barki|Mobilizacja barków|m|mobilnosc|||1|Tt||
+mob-biodra|Mobilizacja bioder|m|mobilnosc|||1|Tt||
+przejscia-9090|Przejścia 90/90 bioder|m|mobilnosc|||1|A||
+rotacja-9090|Rotacja biodra w pozycji 90/90|m|mobilnosc|||1|St||
+rotacja-piersiowa|Rotacja odcinka piersiowego|m|mobilnosc|||1|St|L|
+pies|Pies z głową w dół|m|rozciaganie|||1|Tt|N|
+dziecko|Pozycja dziecka|m|rozciaganie|||1|Tt|K|
+golab|Pozycja gołębia|m|rozciaganie|||2|St||
+kobra|Pozycja kobry|m|rozciaganie|||1|Tt|L|
+motyl|Pozycja motyla|m|rozciaganie|||1|Tt||
+roz-bark|Rozciąganie barku w poprzek klatki|m|rozciaganie|||1|St||
+roz-cale|Rozciąganie całego ciała w leżeniu|m|rozciaganie|||1|Tt|L|
+roz-klatka|Rozciąganie klatki w drzwiach|m|rozciaganie|||1|Tt||
+roz-lydka|Rozciąganie łydki przy ścianie|m+s|rozciaganie|||1|St||
+roz-najszersze|Rozciąganie mięśni najszerszych grzbietu|m|rozciaganie|||1|Tt||
+roz-figura4|Rozciąganie pośladka — figura 4|m|rozciaganie|||1|St|L|
+roz-przod-uda|Rozciąganie przodu uda — stojąc|m|rozciaganie|||1|St|B|
+roz-przyw-siad|Rozciąganie przywodzicieli — szeroki siad|m|rozciaganie|||1|Tt||
+roz-przyw-wykrok|Rozciąganie przywodzicieli — wykrok boczny|m|rozciaganie|||1|St||
+roz-szyja|Rozciąganie szyi na bok|m|rozciaganie|||1|St||
+roz-triceps|Rozciąganie tricepsa nad głową|m|rozciaganie|||1|St|G|
+roz-tyl-lezac|Rozciąganie tyłu uda — leżąc z taśmą|g|rozciaganie|||1|St|L|
+roz-tyl-otwarta|Rozciąganie tyłu uda otwartą taśmą|g|rozciaganie|||1|St|L|
+roz-tyl-siad|Rozciąganie tyłu uda — siad|m|rozciaganie|||1|Tt||
+roz-tyl-stojac|Rozciąganie tyłu uda — stojąc|m|rozciaganie|||1|St||
+roz-zginacz|Rozciąganie zginacza biodra — wykrok|m|rozciaganie|||1|St|K|
+sklon-bok|Skłon boczny tułowia|m|rozciaganie|||1|St||
+skret-lezac|Skręt kręgosłupa w leżeniu|m|rozciaganie|||1|St|L|`;
+// Dokładniejsze opisy dla ćwiczeń, w których sam opis wzorca byłby zbyt ogólny
+const HOW2 = {
+  plank: ['Oprzyj przedramiona pod barkami.', 'Napnij brzuch i pośladki, a ciało utrzymaj w jednej linii.', 'Oddychaj swobodnie i zakończ, gdy biodra zaczynają opadać.'],
+  'side-plank': ['Ustaw łokieć pod barkiem i wyprostuj nogi.', 'Unieś biodra, aż ciało utworzy prostą linię.', 'Oddychaj swobodnie, a potem zmień stronę.'],
+  pallof: ['Stań bokiem do mocowania taśmy i trzymaj ją przy klatce.', 'Wyprostuj ręce przed sobą i nie pozwól, aby taśma skręciła tułów.', 'Wróć powoli i powtórz na drugą stronę.'],
+  'russian-twist': ['Usiądź z ugiętymi kolanami i wydłuż plecy.', 'Skręcaj tułów razem z żebrami, a nie same ręce.', 'Pracuj powoli i nie zaokrąglaj pleców.'],
+  'mountain-climber': ['Ustaw wysoką deskę z dłońmi pod barkami.', 'Przyciągaj kolana na zmianę, bez kołysania biodrami.', 'Zwolnij, gdy biodra zaczynają iść w górę.'],
+  'hip-thrust': ['Oprzyj górną część pleców o stabilną kanapę lub krzesło przy ścianie.', 'Połóż hantel na biodrach i unieś je przez napięcie pośladków.', 'Zatrzymaj ruch na górze, a brodę trzymaj bliżej klatki.'],
+  pompki: ['Ustaw dłonie nieco szerzej niż barki i napnij całe ciało.', 'Ugnij łokcie i opuść klatkę z kontrolą.', 'Odepchnij podłogę, utrzymując ciało w linii.'],
+  bulgar: ['Oprzyj grzbiet tylnej stopy na stabilnym podwyższeniu.', 'Obniż biodra pionowo w dół i kontroluj przednie kolano.', 'Wstań, naciskając całą przednią stopą.'],
+  'face-pull': ['Zamocuj taśmę stabilnie na wysokości twarzy.', 'Przyciągaj dłonie w stronę skroni, a łokcie prowadź szeroko.', 'Wracaj powoli i nie unoś barków.'],
+  'fire-hydrant': ['Ustaw dłonie pod barkami, a kolana pod biodrami.', 'Unieś ugiętą nogę w bok i nie obracaj miednicy.', 'Opuść ją powoli i zmień stronę po serii.'],
+  'wall-sit': ['Oprzyj plecy o ścianę i zsuń się do wygodnego kąta w kolanach.', 'Ustaw kolana nad stopami i naciskaj całymi stopami.', 'Oddychaj spokojnie, a na koniec wstań powoli.'],
+  'koci-grzbiet': ['Ustaw się w klęku podpartym, z dłońmi pod barkami.', 'Powoli zaokrąglij plecy, a potem wróć do łagodnego wyprostu.', 'Połącz ruch ze spokojnym oddechem.'],
+  suitcase: ['Trzymaj jeden hantel wzdłuż tułowia.', 'Maszeruj powoli i nie przechylaj się w stronę ciężaru.', 'Po upływie czasu zmień rękę.']
+};
+const GEAR_TEXT = { h1: 'Hantle', h2: 'Hantle', g: 'Taśma', gm: 'Taśma', gp: 'Taśma', m: 'Masa ciała', d: 'Drążek' };
+const PATTERN_GROUP = { przysiad: 'Nogi', wykrok: 'Nogi', zawias: 'Pośladki', most: 'Pośladki', biodro: 'Pośladki', pchaniePoziome: 'Klatka', pchaniePionowe: 'Barki', barkIzolacja: 'Barki', przyciaganiePoziome: 'Plecy', przyciaganiePionowe: 'Plecy', lopatki: 'Plecy', biceps: 'Ramiona', triceps: 'Ramiona', lydki: 'Nogi', stabilizacja: 'Core', bokTulowia: 'Core', zgieciaBrzucha: 'Core', noszenie: 'Core', tetno: 'Kondycja', mobilnosc: 'Mobilność', rozciaganie: 'Rozciąganie' };
+const splitList = s => (s ? s.split(',') : []);
+const CATALOG = Object.fromEntries(CAT_ROWS.trim().split('\n').map(row => {
+  const [id, name, gear, pattern, main, help, level, mode, flags, alt] = row.split('|'), [g0, extra = ''] = gear.split('+'), g = g0.replace('!', ''), known = LIBRARY.find(l => l[0] === name);
+  return [id, { id, name, pattern, main: splitList(main), help: splitList(help), level: +level, gearCode: g, needs: extra, group: known ? known[1] : PATTERN_GROUP[pattern], gear: known ? known[2] : GEAR_TEXT[g], load: /^h/.test(g) ? 'per_item' : /^g/.test(g) ? 'band' : 'none', count: g === 'h2' ? 2 : 1, single: g0.endsWith('!'), side: mode[0] === 'S' ? 'per_side' : mode[0] === 'A' ? 'alternating_total' : 'together', type: mode[1] === 't' ? 'time' : mode[1] === 'k' ? 'steps' : 'reps', flags: splitList(flags), alt: alt ? alt.split(';') : [] }];
+}));
+
+// ---------- Własne ćwiczenia, zmiany i połączenia nazw ----------
+// {custom: {id: ćwiczenie}, edits: {id: zmiany}, links: {nazwa: id}, apart: ['a|b']}
+const cleanLib = x => ({ custom: object0(object0(x).custom), edits: object0(object0(x).edits), links: object0(object0(x).links), apart: array(object0(x).apart) });
+function object0(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+let libData = cleanLib(store.get('hwt3-lib', {}));
+const saveLib = () => store.set('hwt3-lib', libData);
+const normName = s => String(s ?? '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[—–-]/g, ' ').replace(/[^a-z0-9/ ]/g, ' ').replace(/\s+/g, ' ').trim();
+let libCache = null;
+function library() {
+  if (libCache && libCache.stamp === dataStamp && libCache.src === libData) return libCache;
+  const items = {}, byName = {};
+  Object.values(CATALOG).forEach(c => { items[c.id] = libData.edits[c.id] ? { ...c, ...libData.edits[c.id], edited: true } : c; });
+  Object.values(libData.custom).forEach(c => { items[c.id] = { main: [], help: [], flags: [], alt: [], level: 2, pattern: 'stabilizacja', load: 'none', count: 1, side: 'together', type: 'reps', gear: 'Masa ciała', group: 'Własne', ...c, custom: true }; });
+  // Nazwa polska z ekranu też prowadzi do tego samego ćwiczenia. Pierwszeństwo mają nazwy główne.
+  Object.values(items).forEach(c => { byName[normName(c.name)] = c.id; });
+  Object.values(items).forEach(c => [...c.alt, nm(c.name)].forEach(n => { byName[normName(n)] ??= c.id; }));
+  Object.entries(libData.links).forEach(([n, id]) => { if (items[id]) byName[n] = id; });
+  return (libCache = { stamp: dataStamp, src: libData, items, byName });
+}
+// Rozpoznanie: ręczne połączenie nazwy, potem zapisany identyfikator, potem nazwa. Nierozpoznane ćwiczenie dostaje własny, stały identyfikator z nazwy.
+const looseId = name => `nazwa:${normName(name) || 'bez-nazwy'}`;
+function libId(e) {
+  if (!e) return ''; const L = library(), n = normName(e.name), link = libData.links[n];
+  if (link && L.items[link]) return link; if (e.lib && L.items[e.lib] && !String(e.lib).startsWith('nazwa:')) return e.lib;
+  return L.byName[n] || looseId(e.name);
+}
+function libOf(e) { return libById(typeof e === 'string' ? e : libId(e), typeof e === 'string' ? null : e); }
+function libById(id, e) {
+  const L = library(); if (L.items[id]) return L.items[id];
+  // Nierozpoznane ćwiczenie: oryginalną nazwę bierzemy z wpisu, a nie z uproszczonego identyfikatora
+  if (!e) e = [...logs, ...plans].flatMap(l => array(l.ex)).find(x => looseId(x.name) === id) || null;
+  const band = e && (e.equipment === 'band' || /taśma|guma|band/i.test(e.gear || '')), hand = e && (e.equipment === 'dumbbells' || e.gear === 'Hantle');
+  return { id, name: e ? e.name : String(id).replace(/^nazwa:/, ''), unknown: true, pattern: '', main: e && GROUPS[e.group] ? [GROUPS[e.group]] : [], help: [], level: 2, gear: (e && e.gear) || '', group: (e && e.group) || 'Własne', load: band ? 'band' : hand ? 'per_item' : 'none', count: 1, side: (e && e.sideMode) || 'together', type: (e && e.type) || 'reps', flags: [], alt: [] };
+}
+const libByName = name => libOf({ name });
+const patternName = c => (PATTERNS[c.pattern] ? PATTERNS[c.pattern][0] : 'Nieokreślony');
+const howOf = c => c.how || (EX[BY_NAME[c.name]] && EX[BY_NAME[c.name]].how) || HOW2[c.id] || (PATTERNS[c.pattern] || ['', ['Ustaw ciało stabilnie i wykonuj ruch bez szarpania.', 'Utrzymuj kontrolę oraz swobodny oddech.']])[1];
+const errorsOf = c => c.errors || (PATTERNS[c.pattern] || [])[2] || [];
+const LEVEL_TEXT = { 1: 'łatwe', 2: 'średnie', 3: 'trudne' };
+
+// ---------- Sposób wykonania ----------
+// Wpis w dzienniku ma pierwszeństwo. Bibliotekę pytamy tylko o to, czego we wpisie brakuje.
+function cfgOf(e) {
+  const c = libOf(e), band = e.equipment === 'band' || (!e.equipment && c.load === 'band'), type = e.type || c.type || 'reps';
+  const mode = band ? 'band' : e.loadMode === 'total' ? 'total' : e.loadMode === 'per_item' ? 'per_item' : e.loadMode === 'none' && !array(e.sets).some(s => +s.kg > 0) ? 'none' : array(e.sets).some(s => +s.kg > 0) ? 'per_item' : c.load === 'band' ? 'none' : c.load;
+  // Wersja klasyczna wpisywała dwa hantle także przy ruchach jedną ręką. Wpisu nie zmieniamy, ale liczymy jeden hantel.
+  const raw = +e.implementCount || c.count || 1, count = mode === 'per_item' ? (c.single ? 1 : raw) : 1;
+  return { mode, count, side: e.sideMode || c.side || 'together', type, fixed: mode === 'per_item' && c.single && raw > 1 };
+}
+const setDone = s => !!s && (s.done === true || (s.done === undefined && (+s.reps > 0 || +s.seconds > 0 || +s.steps > 0)));
+const isWork = s => setDone(s) && !s.warmup;
+const loadKg = (e, s) => (cfgOf(e).mode === 'band' ? 0 : +s.kg || 0);
+const bandOf = e => e.band || (array(e.sets).some(s => +s.kg > 0) ? `poziom ${pl(Math.max(...e.sets.map(s => +s.kg || 0)))}` : 'opór nieopisany');
+const KIND = { per_item: 'hantle', total: 'ciężar łączny', band: 'guma', none: 'masa ciała' };
+// Identyfikator wariantu wykonania. Dwa wyniki są porównywalne tylko wtedy, gdy jest taki sam.
+function variantOf(e) {
+  const c = cfgOf(e), loaded = c.mode === 'per_item' || c.mode === 'total' ? array(e.sets).some(s => isWork(s) && +s.kg > 0) || !array(e.sets).some(isWork) : true;
+  const load = c.mode === 'band' ? `guma:${bandOf(e)}` : !loaded || c.mode === 'none' ? 'masa' : c.mode === 'total' ? 'lacznie' : `hantle${c.count}`;
+  return [load, c.side, c.type, e.tempo ? 'wolno' : ''].filter(Boolean).join('|');
+}
+function variantText(v) {
+  const [load, side, type, slow] = String(v).split('|'), out = [load.startsWith('guma:') ? `guma: ${load.slice(5)}` : load === 'masa' ? 'bez ciężaru' : load === 'lacznie' ? 'ciężar łączny' : load === 'hantle2' ? 'dwa hantle' : 'jeden hantel', side === 'per_side' ? 'na stronę' : side === 'alternating_total' ? 'strony łącznie' : ''];
+  if (type === 'time') out.push('na czas'); if (type === 'steps') out.push('w krokach'); if (slow) out.push('wolne opuszczanie'); return out.filter(Boolean).join(', ');
+}
+
+// ---------- Sprzęt i ograniczenia ----------
+const GEAR_LIST = [['hantle', 'Hantle'], ['guma', 'Gumy oporowe'], ['mini', 'Mini band'], ['mocowanie', 'Mocowanie gumy (drzwi, hak)'], ['krzeslo', 'Krzesło lub stopień'], ['drazek', 'Drążek']];
+const ownGear = () => ({ hantle: true, guma: true, mini: true, mocowanie: true, krzeslo: true, drazek: false, ...object0(settings.gear) });
+function gearOk(c, gear = ownGear()) {
+  if (c.custom || c.unknown) return c.load === 'per_item' ? gear.hantle : c.load === 'band' ? gear.guma || gear.mini : true;
+  const g = c.gearCode; return !((/^h/.test(g) && !gear.hantle) || (g === 'g' && !gear.guma) || (g === 'gm' && !gear.mini && !gear.guma) || (g === 'gp' && !(gear.guma && gear.mocowanie)) || (g === 'd' && !gear.drazek) || (/k/.test(c.needs || '') && !gear.krzeslo));
+}
+const LIMITS = [['K', 'Bez klęczenia'], ['N', 'Bez podporu na dłoniach'], ['G', 'Bez ruchów nad głową'], ['J', 'Bez skoków'], ['L', 'Bez leżenia'], ['B', 'Bez ćwiczeń równoważnych'], ['P', 'Bez głębokiego zginania kolan']];
+const avoided = () => array(settings.avoid), limitsOn = () => array(settings.limits);
+const favorites = () => array(store.get('hwt-favorites', [])).map(n => libId({ name: typeof n === 'string' ? n : object0(n).name }));
+
+// ---------- Zamienniki ----------
+// Podobny cel: ten sam wzorzec ruchu i wspólny mięsień główny. Reszta to inny ruch na tę samą partię.
+function substitutes(id, { gear = ownGear(), limits = limitsOn(), skip = [] } = {}) {
+  const c = libById(id), fav = favorites(), done = historyMap(), share = x => x.main.filter(m => c.main.includes(m)).length;
+  const list = Object.values(library().items).filter(x => x.id !== id && !skip.includes(x.id) && !avoided().includes(x.id) && gearOk(x, gear) && !x.flags.some(f => limits.includes(f)) && (c.main.length ? share(x) : x.pattern === c.pattern));
+  const score = x => (x.pattern === c.pattern ? 6 : 0) + share(x) * 2 - Math.abs(x.level - c.level) * 1.5 + (x.side === c.side ? 1 : 0) + (x.type === c.type ? 1 : 0) + (x.gear === c.gear ? 0.5 : 0) + (done[x.id] ? 1.5 : 0) + (fav.includes(x.id) ? 2 : 0);
+  const sorted = list.map(x => ({ x, s: score(x) })).sort((a, b) => b.s - a.s || (a.x.name < b.x.name ? -1 : 1)).map(o => o.x);
+  return { similar: sorted.filter(x => x.pattern === c.pattern).slice(0, 6), other: sorted.filter(x => x.pattern !== c.pattern).slice(0, 5) };
+}
