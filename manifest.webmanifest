@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090f17",
-  "theme_color": "#090f17",
+  "background_color": "#1a1218",
+  "theme_color": "#1a1218",
   "icons": [
     {
       "src": "koksik-icon-192.png",

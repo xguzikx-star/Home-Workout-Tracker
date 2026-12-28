@@ -5,7 +5,7 @@ const TM = { steps: ['Cel kroków', 'Podajesz liczbę kroków, a aplikacja wylic
 // [odcinek szybszy w sekundach, odcinek spokojny, liczba powtórzeń]
 const TM_WALK = [[60, 120, 5], [60, 90, 6], [90, 90, 6], [120, 90, 6], [120, 60, 7], [180, 60, 6]];
 const TM_RUN = [[30, 120, 6], [60, 120, 6], [60, 90, 8], [90, 90, 7], [120, 90, 6], [180, 90, 5], [300, 120, 3], [480, 120, 2], [600, 60, 2]];
-const TM_COLORS = { warm: '#4f7a94', easy: '#6f9130', steady: '#b9f24a', fast: '#e0a030', run: '#e0703a', cool: '#4f7a94' };
+const TM_COLORS = { warm: '#7d8fc0', easy: '#3f8f86', steady: '#86dcca', fast: '#ffc874', run: '#ff9a7a', cool: '#7d8fc0' };
 const TM_NAMES = { warm: 'Rozgrzewka', easy: 'Spokojny marsz', steady: 'Marsz', fast: 'Szybki marsz', run: 'Bieg', cool: 'Wyciszenie' };
 const TM_CUES = { warm: 'Zacznij wolno i rozluźnij ramiona.', easy: 'Uspokój oddech.', steady: 'Powinnaś móc swobodnie rozmawiać.', fast: 'Oddychasz szybciej, ale mówisz krótkimi zdaniami.', run: 'Biegnij lekko, krótkim krokiem. Powinnaś móc powiedzieć krótkie zdanie.', cool: 'Zwalniaj stopniowo, nie zatrzymuj się nagle.' };
 const isRun = m => m === 'runwalk' || m === 'run';
@@ -87,7 +87,7 @@ setInterval(tmTick, 250);
 function tmScreen() {
   const p = tmRun.phases[tmRun.i], next = tmRun.phases[tmRun.i + 1];
   app.innerHTML = `<div class="page full tmpage"><div class="row"><span class="acts2"><button class="text plain" data-a="tmstop">Zakończ</button><button class="text plain" data-a="tmhide">Schowaj</button></span><span class="soft">Etap ${tmRun.i + 1} z ${tmRun.phases.length}</span></div>${strip(tmRun.phases, tmRun.i)}
-    <h1 style="color:${p.k === 'warm' || p.k === 'cool' ? '#8fbdd8' : p.k === 'easy' ? '#b9f24a' : TM_COLORS[p.k]}">${tmRun.paused ? 'Pauza' : TM_NAMES[p.k]}</h1><div class="big clock tmclock" id="tmleft" role="timer"></div><p class="soft tmcue">${tmRun.paused ? 'Zatrzymaj też bieżnię.' : TM_CUES[p.k]}</p>
+    <h1 style="color:${p.k === 'warm' || p.k === 'cool' ? '#b9c4ea' : p.k === 'easy' ? '#86dcca' : TM_COLORS[p.k]}">${tmRun.paused ? 'Pauza' : TM_NAMES[p.k]}</h1><div class="big clock tmclock" id="tmleft" role="timer"></div><p class="soft tmcue">${tmRun.paused ? 'Zatrzymaj też bieżnię.' : TM_CUES[p.k]}</p>
     <div class="tmspeed"><span class="mute">Ustaw na bieżni</span><div class="stepper"><span><b>${pl(p.v)}</b> km/h</span><button class="round small" data-a="tmv" data-v="-0.5" aria-label="Wolniej o pół kilometra na godzinę">−</button><button class="round small" data-a="tmv" data-v="0.5" aria-label="Szybciej o pół kilometra na godzinę">+</button></div><div class="stepper"><span><b>${pl(p.inc)}</b> % nachylenia</span><button class="round small" data-a="tminc" data-v="-1" aria-label="Mniejsze nachylenie">−</button><button class="round small" data-a="tminc" data-v="1" aria-label="Większe nachylenie">+</button></div></div>
     <div class="three tmsum"><div><b id="tmtime"></b><span class="mute">czas</span></div><div><b id="tmkm"></b><span class="mute">km, szacunek</span></div><div><b id="tmst"></b><span class="mute">kroki, szacunek</span></div></div>
     <p class="soft tmnext">${next ? `Potem: ${TM_NAMES[next.k].toLowerCase()}, ${partText(next.sec)}, ${pl(next.v)} km/h` : 'To ostatni etap.'}</p><div class="two"><button class="btn" data-a="tmpause">${tmRun.paused ? 'Wznów' : 'Pauza'}</button><button class="btn line" data-a="tmskip">Następny etap</button></div></div>`; tmTick();

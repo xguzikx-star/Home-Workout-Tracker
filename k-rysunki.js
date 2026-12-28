@@ -24,5 +24,7 @@ const ART = {
 const artFile = name => { const a = ART[name]; return a ? `r-${a[0]}-${a[1]}${a[2]}.webp` : ''; };
 const artNote = name => (ART[name] && ART[name][3]) || '';
 // Jeden plik zawiera obie pozycje: po lewej początek, po prawej koniec ruchu
-const artPair = name => (ART[name] ? `<figure class="art"><img src="${artFile(name)}" alt="Dwie pozycje ćwiczenia ${esc(nm(name))}: początek i koniec ruchu"><figcaption><span>Początek</span><span>Koniec</span></figcaption></figure>` : '');
+const artPair = name => (ART[name] ? `<figure class="art"><img src="${artFile(name)}" alt="Dwie pozycje ćwiczenia ${esc(nm(name))}: początek i koniec ruchu"><figcaption><span>Początek</span>${motionBtn(name)}<span>Koniec</span></figcaption></figure>` : '');
+// Rysunek z przyciskiem pokazu, a dla ćwiczeń bez rysunku sam przycisk
+const artShow = name => artPair(name) || motionBtn(name, 'sam');
 const artMini = name => (ART[name] ? `<span class="mini" aria-hidden="true"><img src="${artFile(name)}" alt="" loading="lazy"></span>` : '<span class="mini none"></span>');

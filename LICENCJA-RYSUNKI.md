@@ -8,30 +8,18 @@ Wprowadzone zmiany: wybór dwóch klatek każdego ćwiczenia, połączenie ich w
 
 Licencja dotyczy wyłącznie rysunków. Koksik i pozostała część aplikacji nie są nią objęte.
 
-# Sylwetka z mapą mięśni
+# Model mięśni 3D i miniatura sylwetki
 
-Plik `k-cialo.js` zawiera kształty z projektu react-native-body-highlighter (https://github.com/HichamELBSI/react-native-body-highlighter).
+Pliki `cialo-8.bin` (model) i `sylwetka.webp` (obrazy z modelu) powstały z atlasu Z-Anatomy (https://www.z-anatomy.com), który opiera się na BodyParts3D, © The Database Center for Life Science.
 
-```
-MIT License
+Licencja: Creative Commons Uznanie autorstwa – Na tych samych warunkach 4.0 (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
 
-Copyright (c) 2022 ELABBASSI Hicham
+Wprowadzone zmiany: wybór mięśni i kości, zmienione proporcje ciała, uproszczona siatka, podział na warstwy i partie, dodane sterowanie ruchem oraz własne kolory. Zmieniony model jest dostępny na tej samej licencji. Skrypty są w folderze `zrodla-3d/atlas`.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+# Program modelu
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Plik `model3d.js` zawiera bibliotekę three.js (https://threejs.org), licencja MIT, © 2010–2026 three.js authors.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+# Kroje pisma
+
+Onest (https://github.com/googlefonts/onest) i Unbounded (https://github.com/w3f/unbounded), licencja SIL Open Font License 1.1, https://openfontlicense.org

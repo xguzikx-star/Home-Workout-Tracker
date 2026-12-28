@@ -149,7 +149,7 @@ const BY_NAME = Object.fromEntries(Object.entries(EX).flatMap(([id, e]) => [[e.n
 const idOf = e => e.exId || BY_NAME[e.name] || '';
 // Ćwiczenia spoza programu rozpoznajemy po nazwie, a dopiero potem po grupie
 const NAME_RULES = [[/wspięcia/i, ['lydki']], [/prostowanie ramion|triceps/i, ['triceps']], [/uginanie|curl/i, ['biceps', 'przedramiona']], [/side plank|deska bokiem|desce bokiem|russian|rotacj|pallof|suitcase|skośn|na skos|wycieraczki|chop|rowerek/i, ['skosy', 'brzuch']], [/martwy ciąg/i, ['tyl', 'posladki']], [/pompki/i, ['klatka', 'triceps']], [/wyciskanie hantli|wyciskanie taśmy|rozpiętki/i, ['klatka', 'triceps']], [/podciąganie|zwis|ściąganie/i, ['plecy', 'biceps']]];
-const musclesOf = e => { const known = MUSCLES[idOf(e)], c = libOf(e); if (!c.unknown && (c.custom || c.edited || !known)) return [c.main, c.help, known ? known[2] : '']; if (known) return known; if (/Mobilność|Rozciąganie/.test(e.group || '')) return [[], [], '']; const rule = NAME_RULES.find(([re]) => re.test(e.name || '')); return [rule ? rule[1] : GROUPS[e.group] ? [GROUPS[e.group]] : [], [], '']; };
+const musclesOf = e => { const known = MUSCLES[idOf(e)], c = libOf(e), d = !c.custom && !c.edited && DETAIL_GROUPS[c.id]; if (d) return [d[0], d[1], known ? known[2] : '']; if (!c.unknown && (c.custom || c.edited || !known)) return [c.main, c.help, known ? known[2] : '']; if (known) return known; if (/Mobilność|Rozciąganie/.test(e.group || '')) return [[], [], '']; const rule = NAME_RULES.find(([re]) => re.test(e.name || '')); return [rule ? rule[1] : GROUPS[e.group] ? [GROUPS[e.group]] : [], [], '']; };
 function musclesAll(ex) {
   const main = [...new Set(ex.flatMap(e => musclesOf(e)[0]))];
   return [main, [...new Set(ex.flatMap(e => musclesOf(e)[1]))].filter(m => !main.includes(m))];
@@ -162,7 +162,7 @@ function focusMap(id) {
 const names = list => { const t = list.map(m => MUSCLE_NAMES[m]); return t.length > 1 ? `${t.slice(0, -1).join(', ')} i ${t[t.length - 1]}` : t[0] || ''; };
 const capital = t => (t ? t[0].toUpperCase() + t.slice(1) : '');
 // Sylwetka z k-cialo.js: główne partie jasne, pomocnicze przygaszone
-const bodyMap = ([main, helper], cls = '') => bodySvg(Object.fromEntries([...helper.map(m => [m, '#6f9130']), ...main.map(m => [m, '#b9f24a'])]), `Pracujące mięśnie: ${names(main)}`, cls);
+const bodyMap = ([main, helper], cls = '') => bodySvg(Object.fromEntries([...helper.map(m => [m, HEAT[2]]), ...main.map(m => [m, HEAT[4]])]), `Pracujące mięśnie: ${names(main)}`, cls);
 // Ruch tlenowy (spacery, bieżnia, rower) liczymy osobno od treningu siłowego, tak jak w zaleceniach
 const moveGoal = () => weekInfo().walkGoal * weekInfo().walkMin;
 const moveMinutes = () => weekWalks().filter(x => x.kind !== 'Joga').reduce((n, x) => n + (+x.minutes || 0), 0);

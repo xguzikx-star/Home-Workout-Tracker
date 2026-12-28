@@ -277,3 +277,10 @@ function detailStats(r) {
 }
 // Ćwiczenia, w których dany mięsień wykonuje główną pracę
 const detailExercises = m => Object.keys(EXERCISE_DETAIL).filter(id => EXERCISE_DETAIL[id][0].includes(m));
+
+// ---------- Dawne 12 partii ----------
+// Starsze ekrany (mapa, równowaga, generator, raporty) pokazują 12 partii. Wynikają one z dokładnych danych, więc wszędzie liczy się to samo.
+// Ćwiczenie zmienione lub dodane ręcznie zachowuje mięśnie wybrane przez użytkowniczkę.
+const DETAIL_GROUPS = Object.fromEntries(Object.entries(EXERCISE_DETAIL).map(([id, [a, b]]) => { const g = l => [...new Set(l.map(m => MUSCLE_DETAIL[m][1]))], main = g(a); return [id, [main, g(b).filter(x => !main.includes(x))]]; }));
+// Biblioteka: ćwiczenia kondycyjne bez głównego mięśnia zachowują dotychczasowy opis, bo generator wybiera po nim ćwiczenia
+Object.entries(DETAIL_GROUPS).forEach(([id, [main, help]]) => { if (CATALOG[id] && main.length) Object.assign(CATALOG[id], { main, help }); });
