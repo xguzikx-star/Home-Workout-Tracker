@@ -4,7 +4,8 @@
    Model: Z-Anatomy i BodyParts3D, CC BY-SA 4.0, ze zmienionymi proporcjami (LICENCJA-RYSUNKI.md). */
 const BODY_ROWS = ['', 'uda', 'posladki', 'tyl', 'lydki', 'plecy', 'klatka', 'barki', 'biceps', 'triceps', 'przedramiona', 'brzuch', 'skosy'];
 // Natężenie pracy: cztery poziomy: 0, mało, średnio, dużo
-const HEAT = ['#553840', '#1f6a80', '#38b0a2', '#b4fbe2'];
+// Zestaw wybrany przez użytkowniczkę: koral, ciemny morski, morela
+const HEAT = ['#553840', '#ea7a80', '#1f6a80', '#ffd694'];
 const heatLevel = (x, max) => (x ? Math.max(1, Math.min(3, Math.ceil(x / max * 3))) : 0);
 // Opis ćwiczenia: praca główna i pomocnicza
 const WORK_COLORS = { main: '#86dcca', help: '#5f78d8' };
