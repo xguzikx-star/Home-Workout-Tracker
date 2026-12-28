@@ -205,6 +205,8 @@ dialog{background:#2a1a24;border-radius:32px 32px 0 0}dialog::backdrop{backgroun
 .pips i,.steps i{background:rgba(255,255,255,.2)}.steps i.now{background:rgba(255,220,217,.55)}
 .week.now{background:var(--card)}.week .no{font-size:19px;letter-spacing:-.04em}.week.past .no{color:var(--mint)}
 .monthcal .c1{color:#fff}.monthcal .c2,.monthcal .c3{color:#0c1f1c}.monthcal .c3,.legend .c3,.cal .c3{background:var(--mint)}.sub .coach h2{margin:4px 0 6px;font:700 20px/1.25 Onest,sans-serif;letter-spacing:0}
+/* pod zegarem telefonu treść przewija się za ciemnym pasem */
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) * 1.25);z-index:6;pointer-events:none;background:rgba(24,22,30,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 75%,transparent);mask:linear-gradient(#000 75%,transparent)}
 /* pasek na dole */
 nav{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:448px;margin:auto;border:1px solid rgba(255,255,255,.17);border-radius:34px;padding:0 6px;background:rgba(32,17,27,.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 nav button{min-height:66px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:rgba(255,255,255,.76)}nav button[aria-current]{color:#fff;font-weight:700}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -221,18 +223,18 @@ nav button{min-height:66px;font-size:13px;display:flex;flex-direction:column;ali
 .mini,.pickrow .mini,.next .mini{background:linear-gradient(180deg,#fffaf9,#f3e5e4);border-radius:16px}.mini img{filter:invert(1) grayscale(1) contrast(1.15);mix-blend-mode:multiply}.mini.none,.pickrow .mini.none{background:none}
 .ruch3d{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#34101a;color:#ffdcd9;font-weight:700;font-size:15px;white-space:nowrap}.ruch3d.sam{align-self:center;background:var(--card);border:1px solid rgba(255,255,255,.2);margin:10px auto;display:flex}
 /* miniatura sylwetki z modelu */
-.body{position:relative;display:block;aspect-ratio:520/461;flex:none}.body i{position:absolute;inset:0;background:url(sylwetka.webp) 0 0/100% 1300% no-repeat;filter:brightness(.62) saturate(.75)}
+.body{position:relative;display:block;aspect-ratio:520/706;flex:none}.body i{position:absolute;inset:0;background:url(sylwetka.webp) 0 0/100% 1300% no-repeat;filter:brightness(.62) saturate(.75)}
 .body i+i{--y:calc(var(--n)*100%/12);filter:none;background:url(sylwetka.webp) 0 var(--y)/100% 1300% no-repeat var(--c);background-blend-mode:multiply;-webkit-mask:url(sylwetka.webp) 0 var(--y)/100% 1300% no-repeat;mask:url(sylwetka.webp) 0 var(--y)/100% 1300% no-repeat}
-.bigbody .body{max-height:none}.toModel{display:block;width:100%;border:0;background:none;padding:0}.toModel .btn{margin-top:14px;min-height:52px}
+.bigbody .body{max-height:none;width:min(100%,300px);margin:0 auto}.today .body{width:118px}.today.slim .body{width:88px}.work .body{width:62px}.scene .body{width:76px}.load .body{width:100px}.toModel{display:block;width:100%;border:0;background:none;padding:0}.toModel .btn{margin-top:14px;min-height:52px}
 /* Dziś */
 .hello{font-size:22px;line-height:1.3;margin-top:14px}.koks{display:block;height:min(290px,36vh);max-width:100%;margin:6px auto -46px;object-fit:contain;filter:drop-shadow(0 20px 18px rgba(0,0,0,.35))}
 .hcard{position:relative;border-radius:34px;padding:18px 18px 18px;background:rgba(27,14,23,.66);border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.hcard h2{font:700 23px/1.25 Unbounded,sans-serif;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}
 .hgo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:16px}.hgo .btn{width:auto}.hgo .btn:only-child{grid-column:1/3}.hgo .btn:last-child:not(:only-child){min-height:60px;padding:0 16px}
 .koks+.coach{position:relative;background:rgba(27,14,23,.82)}.htext{margin:12px 4px}
 .hrow{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.hrow button{min-height:104px;border-radius:28px;border:1px solid rgba(255,255,255,.17);background:var(--card);text-align:left;overflow:hidden;position:relative;line-height:1.3}.hask{font-weight:700;padding:0 16px}
-.hmus{padding:12px 14px}.hmus span:last-child{position:relative;display:block;width:104px;font-size:14px}.hmus b{display:block;font-size:15px;margin-bottom:2px}.hmus span:last-child{width:92px}.hmus .body{position:absolute;width:102px;right:2px;top:7px}.htext:empty{margin:12px 0 0}
+.hmus{padding:12px 14px}.hmus span:last-child{position:relative;display:block;width:104px;font-size:14px}.hmus b{display:block;font-size:15px;margin-bottom:2px}.hmus span:last-child{width:92px}.hmus .body{position:absolute;width:72px;right:12px;top:3px}.htext:empty{margin:12px 0 0}
 .page>.askrow{grid-template-columns:1fr 1fr}
-@media (max-width:360px){h1{font-size:24px}.kpis .big{font-size:22px}.three .big,.four .big{font-size:18px}.hcard h2{font-size:20px}.hmus .body{width:96px;top:8px}.hgo .btn{font-size:16px}}
+@media (max-width:360px){h1{font-size:24px}.kpis .big{font-size:22px}.three .big,.four .big{font-size:18px}.hcard h2{font-size:20px}.hmus .body{width:70px;right:6px;top:5px}.hgo .btn{font-size:16px}}
 @media (max-height:700px){h1{font-size:24px}.exname{font-size:21px}}
 
 /* ---------- Model 3D ---------- */
