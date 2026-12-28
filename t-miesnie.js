@@ -5,6 +5,8 @@
    - wiosłowanie a ściąganie z góry: Lehman i in. 2004; Edelburg 2017 (praca UW–La Crosse),
    - części mięśnia naramiennego: Campos i in. 2020; Coratella i in. 2020,
    - pośladkowy średni i wielki: Macadam i in. 2015; Moore i in. 2020; Neto i in. 2020,
+   - łydki stojąc i siedząc: Kinoshita i in. 2023; klatka na skosie: Rodríguez-Ridao i in. 2020,
+   - prostowanie kolan a mięsień prosty uda: Zabaleta-Korta i in. 2021,
    - przysiad nie rozwija wyraźnie tyłu ud ani mięśnia prostego uda: Kubo i in. 2019. */
 
 // kod: [nazwa, partia ogólna z MUSCLE_NAMES, co robi, warstwa głęboka, drobny mięsień (nie zgłaszamy jako zaniedbany)]
@@ -46,6 +48,37 @@ const MUSCLE_DETAIL = {
 
 // ćwiczenie|główne|pomocnicze
 const DETAIL_ROWS = `
+wyciskanie-skos|kg,bp,tb|kd,tl
+pompki-nogi-wyzej|kg,kd,bp,tb|tl,zb,bz
+tasma-dol-gora|kg|kd,bp
+zebaty-hantel|zb|
+pompki-lopatkowe-klek|zb|
+szrugsy|cg|zn,pn
+szrugsy-guma|cg|zn,pn
+y-lezac|cd|bt,rt,cs
+y-hantle|cd,bt|bb,cs,rt
+rotacja-lezac|rt|bt
+unoszenie-tulowia|pg|pw
+prostowanie-kolan|ob,pu|
+unoszenie-prostej|pu,zg|bz
+nordic-odwrotny|ob,pu|bz
+marsz-miniband|zg|pu,bz
+przywodzenie-bok|pr|
+sciskanie-poduszki|pr|bz
+wspiecia-jednonoz|br,pl|st
+wspiecia-siedzac|pl|st
+palce-sciana|pi|
+stopa-tasma|pi|
+marsz-pieta|pi|
+stopa-zewnatrz|st|
+stopy-miniband|st|
+stanie-jednonoz|st|pi,ps,pl
+curl-odwrotny|ra,rr|bi,pn
+curl-odwrotny-guma|ra,rr|bi,pn
+nadgarstek-gora|pn|
+nadgarstek-tasma|pn|
+palce-guma|pn|
+nadgarstek-dol|zn|
 przysiad-krzeslo|ob,pw|pr
 przysiad-masa|ob,pw|pr
 goblet|ob,pw|pr,pg
@@ -133,8 +166,8 @@ kickback-triceps|tl,tb|
 kickback-triceps-2|tl,tb|
 triceps-tasma|tl,tb|
 triceps-otwarta|tl,tb|
-wspiecia-hantle|br,pl|
-wspiecia|br,pl|
+wspiecia-hantle|br,pl|st
+wspiecia|br,pl|st
 plank|bz|sk,zb
 plank-kolana|bz|sk
 plank-barki|bz,sk|zb
@@ -162,8 +195,8 @@ nozyce|bz,zg|
 kolana-miniband|zg|bz
 kolana-zwis|bz,zg|sk,zn
 kolana-zwis-skos|sk,bz|zg,zn
-suitcase|sk,zn|pg,cg
-farmer|zn,cg|sk
+suitcase|sk,zn|pg,cg,pn
+farmer|zn,cg|sk,pn
 mountain-climber|bz|zg,zb
 bear-crawl|bz|ob,bp,zb
 marsz-kolana||zg,ob,br
