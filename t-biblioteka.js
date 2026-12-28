@@ -201,6 +201,32 @@ nadgarstek-gora|Prostowanie nadgarstków z hantlami|h2+k|przedramie|przedramiona
 nadgarstek-tasma|Prostowanie nadgarstka z taśmą|g+k|przedramie|przedramiona||1|S||
 palce-guma|Rozchylanie palców dłoni z gumką|g|przedramie|przedramiona||1|S||Otwieranie dłoni z gumką
 nadgarstek-dol|Zginanie nadgarstków z hantlami|h2+k|przedramie|przedramiona||1|T||Wrist curl
+rotacja-wew-tasma|Rotacja wewnętrzna barku z taśmą|gp|lopatki|barki|klatka|1|S||Internal rotation
+rotacja-wew-lezac|Rotacja wewnętrzna barku leżąc na plecach|h1!|lopatki|barki|klatka|1|S|L|
+przywodzenie-ramienia|Przyciąganie ramienia po skosie do środka z taśmą|gp|pchaniePoziome|klatka|barki|1|S||
+rotacja-wew-90|Rotacja wewnętrzna z ramieniem w bok|gp|lopatki|barki|klatka|2|S||
+full-can|Unoszenie ramion po skosie — kciuki w górę|h2|barkIzolacja|barki|plecy|1|T||Full can;Scaption
+full-can-tasma|Unoszenie ramion po skosie z taśmą|g|barkIzolacja|barki|plecy|1|T||Scaption z taśmą
+odwodzenie-bark-lezac|Unoszenie ramienia w bok — leżąc na boku|h1!|barkIzolacja|barki||1|S|L|
+wypychanie-krzeslo|Unoszenie się na prostych rękach — na krześle|m+k|lopatki|plecy,klatka||2|T||Press-up na krześle
+barki-podpor-tyl|Ściąganie barków w podporze tyłem|m|lopatki|plecy,klatka||1|T|N|
+szrugsy-jednoracz|Szrugsy jednorącz|h1!|lopatki|plecy|przedramiona|1|S||Unoszenie barku jednorącz
+obracanie-hantel|Obracanie przedramienia z hantlem|h1!+k|przedramie|przedramiona||1|S||Pronacja i supinacja
+obracanie-tasma|Obracanie przedramienia z taśmą|gp|przedramie|przedramiona||1|S||
+zottman|Uginanie Zottmana|h2|biceps|biceps,przedramiona||2|T||Zottman curl
+przywodzenie-stopy|Przywodzenie stopy z taśmą|gp|stopa|lydki||1|S||Praca łuku stopy z taśmą
+wspiecia-poduszka|Wspięcia na palce ze ściskaniem poduszki|m+s|lydki|lydki||1|T||
+palce-recznik|Podwijanie palców stóp na ręczniku|m+k|stopa|lydki||1|S||Towel curl
+palce-stopy-tasma|Zginanie palców stóp z taśmą|g|stopa|lydki||1|S||
+zsuwanie-piet|Zsuwanie pięt w moście|m|most|tyl|posladki|3|T|L|Sliding leg curl
+uginanie-kolana-lezac|Uginanie kolana z taśmą — leżąc|gp|kolano|tyl||1|S|L|Leg curl z taśmą
+uginanie-kolana-siedzac|Uginanie kolana z taśmą — siedząc|gp+k|kolano|tyl||1|S||Seated leg curl z taśmą
+pieta-kolano|Przyciąganie pięty do kolana — siedząc|m+k|zgieciaBrzucha|uda||1|S||
+kolano-zewnatrz|Unoszenie kolana na zewnątrz z miniband — stojąc|gm+s|zgieciaBrzucha|uda|posladki|2|S|B|
+noga-skos-lezac|Unoszenie nogi lekko w przód — leżąc na boku|m|biodro|posladki|uda|1|S|L|
+noga-skos-przod|Unoszenie nogi po skosie do przodu z miniband|gm|biodro|uda|posladki|1|S|B|
+rotacja-biodra|Rotacja zewnętrzna biodra z taśmą — siedząc|gp+k|biodro|posladki||1|S||
+wciaganie-brzucha|Wciąganie brzucha w klęku podpartym|m|stabilizacja|brzuch|skosy|1|T|K,N|Hollowing;Napinanie poprzecznego brzucha
 kostka|Ankle rocks — mobilizacja kostki|m|mobilnosc|||1|St||
 koci-grzbiet|Koci grzbiet|m|mobilnosc|||1|T|K,N|
 krazenia-bioder|Krążenia bioder|m|mobilnosc|||1|Tt||
@@ -278,6 +304,32 @@ const HOW2 = {
   'nadgarstek-tasma': ['Przydepnij taśmę i oprzyj przedramię na udzie, z dłonią w dół.', 'Unieś dłoń w górę, bez ruchu łokcia.', 'Wracaj powoli i zmień stronę po serii.'],
   'palce-guma': ['Załóż małą gumkę na wszystkie palce jednej dłoni.', 'Rozchyl palce jak najszerzej.', 'Wracaj powoli i zmień stronę po serii.'],
   'nadgarstek-dol': ['Oprzyj przedramiona na udach, z dłońmi skierowanymi w górę.', 'Unieś same dłonie w górę.', 'Opuść je powoli.'],
+  'rotacja-wew-tasma': ['Stań bokiem do mocowania i przyciśnij zgięty łokieć do tułowia.', 'Przyciągnij dłoń w stronę brzucha, nie odrywając łokcia.', 'Wracaj powoli i zmień stronę po serii.'],
+  'rotacja-wew-lezac': ['Połóż się na plecach, z łokciem zgiętym przy tułowiu.', 'Zacznij z przedramieniem odchylonym na bok i unieś je do pionu.', 'Opuszczaj hantel powoli i tylko do wygodnego zakresu.'],
+  'przywodzenie-ramienia': ['Stań bokiem do mocowania i chwyć taśmę wyprostowaną ręką, lekko z boku.', 'Poprowadź rękę przed ciało, w stronę przeciwnego biodra.', 'Wracaj powoli i zmień stronę po serii.'],
+  'rotacja-wew-90': ['Stań tyłem do mocowania i unieś łokieć w bok, na wysokość barku.', 'Obróć przedramię w przód i w dół, bez ruchu łokcia.', 'Wracaj powoli i zmień stronę po serii.'],
+  'full-can': ['Trzymaj lekkie hantle z kciukami w górę.', 'Unieś ręce po skosie, między przodem a bokiem, do wysokości barków.', 'Opuszczaj je powoli i nie unoś barków.'],
+  'full-can-tasma': ['Stań na taśmie i chwyć jej końce z kciukami w górę.', 'Unieś ręce po skosie do wysokości barków.', 'Wracaj powoli.'],
+  'odwodzenie-bark-lezac': ['Połóż się na boku i połóż wyprostowaną górną rękę wzdłuż tułowia.', 'Unieś hantel mniej więcej do połowy drogi do pionu.', 'Opuść go powoli i zmień stronę po serii.'],
+  'wypychanie-krzeslo': ['Usiądź na stabilnym krześle i oprzyj dłonie obok bioder.', 'Wypchnij dłonie w dół, aż biodra lekko się uniosą.', 'Opuść się powoli i trzymaj łokcie proste.'],
+  'barki-podpor-tyl': ['Usiądź na macie i oprzyj dłonie za biodrami.', 'Odsuń barki od uszu, wypychając dłonie w matę.', 'Wróć powoli, bez zginania łokci.'],
+  'szrugsy-jednoracz': ['Stań prosto z hantlem w jednej ręce.', 'Unieś bark prosto w górę, bez przechylania tułowia.', 'Opuść go powoli i zmień stronę po serii.'],
+  'obracanie-hantel': ['Oprzyj przedramię na udzie i chwyć hantel za jeden koniec.', 'Obróć dłoń powoli w dół, a potem w górę.', 'Zmień stronę po serii.'],
+  'obracanie-tasma': ['Owiń taśmę wokół dłoni i przyciśnij zgięty łokieć do tułowia.', 'Obróć dłoń przeciw oporowi taśmy i wróć powoli.', 'Wykonaj ruch w obie strony, a potem zmień rękę.'],
+  'zottman': ['Ugnij łokcie z dłońmi skierowanymi w górę.', 'Na górze obróć dłonie w dół.', 'Opuszczaj hantle powoli i na dole wróć do początku.'],
+  'przywodzenie-stopy': ['Usiądź, postaw stopę na podłodze i załóż taśmę na przodostopie.', 'Przesuń przodostopie do środka, z piętą w miejscu.', 'Wracaj powoli i zmień stronę po serii.'],
+  'wspiecia-poduszka': ['Stań przy ścianie i włóż małą poduszkę między pięty.', 'Ściskaj poduszkę i unieś pięty wysoko.', 'Opuść je powoli.'],
+  'palce-recznik': ['Usiądź i postaw stopę na końcu ręcznika.', 'Podwijaj palce i przyciągaj ręcznik do siebie.', 'Rozluźnij stopę i powtórz, a potem zmień stronę.'],
+  'palce-stopy-tasma': ['Usiądź z wyprostowaną nogą i załóż taśmę na palce stopy.', 'Zegnij same palce przeciw oporowi taśmy.', 'Wracaj powoli i zmień stronę po serii.'],
+  'zsuwanie-piet': ['Połóż się na plecach i oprzyj pięty na ręczniku lub skarpetkach.', 'Unieś biodra i powoli wysuwaj pięty do przodu.', 'Przyciągnij pięty z powrotem i trzymaj biodra wysoko.'],
+  'uginanie-kolana-lezac': ['Połóż się na brzuchu i załóż taśmę na kostkę.', 'Zegnij kolano i przyciągnij piętę w stronę pośladka.', 'Prostuj nogę powoli i nie odrywaj bioder.'],
+  'uginanie-kolana-siedzac': ['Usiądź przodem do mocowania i załóż taśmę na kostkę wyprostowanej nogi.', 'Zegnij kolano i cofnij piętę pod krzesło.', 'Wracaj powoli i zmień stronę po serii.'],
+  'pieta-kolano': ['Usiądź prosto na krześle.', 'Unieś stopę i poprowadź piętę po goleni w stronę drugiego kolana.', 'Opuść nogę powoli i zmień stronę po serii.'],
+  'kolano-zewnatrz': ['Załóż miniband na stopy i przytrzymaj się ściany.', 'Unieś kolano po skosie na zewnątrz.', 'Opuść nogę powoli i zmień stronę po serii.'],
+  'noga-skos-lezac': ['Połóż się na boku i wysuń prostą górną nogę lekko do przodu.', 'Unieś ją do wygodnej wysokości, z palcami skierowanymi w przód.', 'Opuść ją powoli i zmień stronę po serii.'],
+  'noga-skos-przod': ['Załóż miniband nad kostki i przytrzymaj się ściany.', 'Unieś prostą nogę po skosie, między przodem a bokiem.', 'Wracaj powoli i zmień stronę po serii.'],
+  'rotacja-biodra': ['Usiądź na krześle, a taśmę zamocuj z boku i załóż na kostkę.', 'Poprowadź stopę do środka, a kolano trzymaj w miejscu.', 'Wracaj powoli i zmień stronę po serii.'],
+  'wciaganie-brzucha': ['Ustaw dłonie pod barkami, a kolana pod biodrami.', 'Z wydechem przyciągnij pępek w stronę kręgosłupa, bez ruchu pleców.', 'Utrzymaj napięcie przez kilka sekund i oddychaj spokojnie.'],
   suitcase: ['Trzymaj jeden hantel wzdłuż tułowia.', 'Maszeruj powoli i nie przechylaj się w stronę ciężaru.', 'Po upływie czasu zmień rękę.']
 };
 const GEAR_TEXT = { h1: 'Hantle', h2: 'Hantle', g: 'Taśma', gm: 'Taśma', gp: 'Taśma', m: 'Masa ciała', d: 'Drążek' };
