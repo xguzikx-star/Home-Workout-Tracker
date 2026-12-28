@@ -162,7 +162,7 @@ function focusMap(id) {
 const names = list => { const t = list.map(m => MUSCLE_NAMES[m]); return t.length > 1 ? `${t.slice(0, -1).join(', ')} i ${t[t.length - 1]}` : t[0] || ''; };
 const capital = t => (t ? t[0].toUpperCase() + t.slice(1) : '');
 // Sylwetka z k-cialo.js: główne partie jasne, pomocnicze przygaszone
-const bodyMap = ([main, helper], cls = '') => bodySvg(Object.fromEntries([...helper.map(m => [m, HEAT[2]]), ...main.map(m => [m, HEAT[4]])]), `Pracujące mięśnie: ${names(main)}`, cls);
+const bodyMap = ([main, helper], cls = '') => bodySvg(Object.fromEntries([...helper.map(m => [m, WORK_COLORS.help]), ...main.map(m => [m, WORK_COLORS.main])]), `Pracujące mięśnie: ${names(main)}`, cls);
 // Ruch tlenowy (spacery, bieżnia, rower) liczymy osobno od treningu siłowego, tak jak w zaleceniach
 const moveGoal = () => weekInfo().walkGoal * weekInfo().walkMin;
 const moveMinutes = () => weekWalks().filter(x => x.kind !== 'Joga').reduce((n, x) => n + (+x.minutes || 0), 0);
