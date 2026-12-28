@@ -241,6 +241,32 @@ dziecko|Pozycja dziecka|m|rozciaganie|||1|Tt|K|
 golab|Pozycja gołębia|m|rozciaganie|||2|St||
 kobra|Pozycja kobry|m|rozciaganie|||1|Tt|L|
 motyl|Pozycja motyla|m|rozciaganie|||1|Tt||
+roz-plaszczkowaty|Rozciąganie dolnej części łydki przy ścianie|m+s|rozciaganie|||1|St||
+krazenia-kostek|Krążenia stóp|m|mobilnosc|||1|S||
+roz-podeszwa|Rozciąganie podeszwy stopy|m|rozciaganie|||1|S||
+mob-paluch|Unoszenie palców stopy na zmianę|m|mobilnosc|||1|S||
+roz-piszczel|Rozciąganie przodu goleni w klęku|m|rozciaganie|||1|Tt|K|
+roz-strzalkowe|Rozciąganie boku goleni|m|rozciaganie|||1|St||
+roz-kanapa|Rozciąganie uda i biodra przy kanapie|m+k|rozciaganie|||2|St|K|Couch stretch
+roz-posladek-kolano|Rozciąganie pośladka — kolano do przeciwnego barku|m|rozciaganie|||1|St|L|
+roz-tfl|Rozciąganie boku biodra przy ścianie|m+s|rozciaganie|||1|St|B|
+zaba|Pozycja żaby|m|rozciaganie|||2|Tt|K|Frog stretch
+roz-kolana-klatka|Przyciąganie kolan do klatki|m|rozciaganie|||1|Tt|L|
+roz-nawlekanie|Nawlekanie igły|m|rozciaganie|||1|St|K|Thread the needle
+roz-piersiowy|Wyprost górnych pleców na krześle|m+k|mobilnosc|||1|T||
+roz-objecie|Rozciąganie między łopatkami|m|rozciaganie|||1|Tt||
+roz-spiacy|Rozciąganie tyłu barku leżąc na boku|m|rozciaganie|||2|St|L|Sleeper stretch
+roz-rotacja-zew|Rozciąganie przodu barku w drzwiach|m|rozciaganie|||1|St||
+roz-biceps|Rozciąganie bicepsa przy ścianie|m+s|rozciaganie|||1|St||
+roz-nadgarstek-zg|Rozciąganie wewnętrznej strony przedramienia|m|rozciaganie|||1|St||
+roz-nadgarstek-pr|Rozciąganie zewnętrznej strony przedramienia|m|rozciaganie|||1|St||
+krazenia-nadgarstkow|Krążenia nadgarstków|m|mobilnosc|||1|T||
+mob-lokcie|Prostowanie łokci z obracaniem dłoni|m|mobilnosc|||1|T||
+mob-kolana|Przesuwanie pięty do pośladka|m|mobilnosc|||1|S|L|
+roz-dzwigacz|Rozciąganie karku po skosie|m|rozciaganie|||1|St||
+roz-szyja-przod|Rozciąganie przodu szyi|m|rozciaganie|||1|St||
+cofanie-brody|Cofanie brody|m|mobilnosc|||1|T||Chin tuck
+roz-rotacja-szyi|Skręty głowy|m|mobilnosc|||1|S||
 roz-bark|Rozciąganie barku w poprzek klatki|m|rozciaganie|||1|St||
 roz-cale|Rozciąganie całego ciała w leżeniu|m|rozciaganie|||1|Tt|L|
 roz-klatka|Rozciąganie klatki w drzwiach|m|rozciaganie|||1|Tt||
@@ -330,6 +356,63 @@ const HOW2 = {
   'noga-skos-przod': ['Załóż miniband nad kostki i przytrzymaj się ściany.', 'Unieś prostą nogę po skosie, między przodem a bokiem.', 'Wracaj powoli i zmień stronę po serii.'],
   'rotacja-biodra': ['Usiądź na krześle, a taśmę zamocuj z boku i załóż na kostkę.', 'Poprowadź stopę do środka, a kolano trzymaj w miejscu.', 'Wracaj powoli i zmień stronę po serii.'],
   'wciaganie-brzucha': ['Ustaw dłonie pod barkami, a kolana pod biodrami.', 'Z wydechem przyciągnij pępek w stronę kręgosłupa, bez ruchu pleców.', 'Utrzymaj napięcie przez kilka sekund i oddychaj spokojnie.'],
+  'roz-lydka': ['Oprzyj dłonie o ścianę i odstaw jedną nogę w tył.', 'Wyprostuj tylne kolano i trzymaj piętę na podłodze.', 'Przesuń biodra w przód, aż poczujesz łydkę.'],
+  'roz-plaszczkowaty': ['Stań jak do rozciągania łydki przy ścianie.', 'Ugnij tylne kolano, ale nie odrywaj pięty.', 'Przesuń kolano w przód, aż poczujesz dolną część łydki.'],
+  'pies': ['Z klęku podpartego unieś biodra w górę i w tył.', 'Wydłuż plecy i odsuń barki od uszu.', 'Prostuj kolana tylko tak, aby plecy zostały proste.'],
+  'kostka': ['Uklęknij na jednym kolanie, ze stopą blisko ściany.', 'Przesuń kolano w stronę ściany i nie odrywaj pięty.', 'Cofnij je i powtarzaj płynnie.'],
+  'krazenia-kostek': ['Usiądź i unieś jedną stopę.', 'Zataczaj stopą powolne, duże koła.', 'Zmień kierunek, a potem stronę.'],
+  'roz-podeszwa': ['Usiądź i połóż stopę na drugim kolanie.', 'Odciągnij palce ręką w stronę goleni, aż napnie się podeszwa.', 'Trzymaj 10 sekund, puść i powtórz.'],
+  'mob-paluch': ['Postaw całą stopę na podłodze.', 'Unieś sam duży palec, a potem pozostałe palce.', 'Powtarzaj powoli i zmień stronę.'],
+  'roz-piszczel': ['Uklęknij na miękkiej macie, z grzbietami stóp na podłodze.', 'Usiądź powoli w stronę pięt.', 'Podłóż poduszkę, jeśli czujesz ucisk w kolanach lub kostkach.'],
+  'roz-strzalkowe': ['Usiądź i połóż kostkę na drugim kolanie.', 'Skręć stopę ręką do środka, podeszwą w górę.', 'Zatrzymaj się, gdy poczujesz bok goleni.'],
+  'roz-przod-uda': ['Stań przy ścianie i chwyć stopę z tyłu.', 'Zbliż piętę do pośladka i trzymaj kolana obok siebie.', 'Podwiń miednicę i nie wyginaj pleców.'],
+  'roz-kanapa': ['Uklęknij tyłem do kanapy i oprzyj na niej grzbiet stopy.', 'Drugą stopę postaw z przodu i napnij pośladek.', 'Unieś tułów, aż poczujesz przód uda i biodra.'],
+  'roz-zginacz': ['Uklęknij na jednym kolanie i wysuń drugą nogę.', 'Podwiń miednicę i napnij pośladek tylnej nogi.', 'Przesuń biodra lekko w przód, bez wyginania pleców.'],
+  'golab': ['Z klęku podpartego przesuń jedno kolano w stronę dłoni.', 'Wyprostuj drugą nogę za sobą i opuść biodra.', 'Podłóż poduszkę pod biodro i przerwij, jeśli boli kolano.'],
+  'roz-figura4': ['Połóż się na plecach i oprzyj kostkę na drugim kolanie.', 'Chwyć udo i przyciągnij nogi do siebie.', 'Trzymaj głowę i barki na macie.'],
+  'roz-posladek-kolano': ['Połóż się na plecach i zegnij jedną nogę.', 'Przyciągnij kolano w stronę przeciwnego barku.', 'Trzymaj drugą nogę luźno na macie.'],
+  'przejscia-9090': ['Usiądź z szeroko ustawionymi stopami i podeprzyj się z tyłu.', 'Opuść oba kolana na jedną stronę.', 'Unieś je i przejdź powoli na drugą stronę.'],
+  'rotacja-9090': ['Usiądź z obiema nogami zgiętymi pod kątem prostym, jedną z przodu, drugą z boku.', 'Pochyl prosty tułów nad przednią nogą.', 'Zatrzymaj się, gdy poczujesz pośladek.'],
+  'krazenia-bioder': ['Stań prosto i oprzyj dłonie na biodrach.', 'Zataczaj biodrami powolne koła.', 'Po połowie powtórzeń zmień kierunek.'],
+  'mob-biodra': ['Przytrzymaj się ściany i unieś kolano.', 'Poprowadź je w bok, w tył i z powrotem do przodu.', 'Poruszaj się powoli i zmień stronę.'],
+  'roz-tfl': ['Stań bokiem do ściany i skrzyżuj nogę bliższą ścianie za drugą.', 'Wypchnij biodro w stronę ściany.', 'Trzymaj tułów prosto i zmień stronę.'],
+  'motyl': ['Usiądź i złącz podeszwy stóp.', 'Wydłuż plecy i pozwól kolanom opaść na boki.', 'Nie dociskaj kolan rękami.'],
+  'zaba': ['Uklęknij i oprzyj przedramiona na macie.', 'Rozsuń kolana na boki, a stopy ustaw za kolanami.', 'Cofnij biodra, aż poczujesz wnętrze ud.'],
+  'roz-przyw-siad': ['Usiądź z szeroko rozstawionymi prostymi nogami.', 'Wydłuż plecy i pochyl się z bioder.', 'Nie zaokrąglaj pleców, aby sięgnąć dalej.'],
+  'roz-przyw-wykrok': ['Stań w szerokim rozkroku.', 'Ugnij jedno kolano i przenieś na nie ciężar.', 'Drugą nogę trzymaj prosto, ze stopą na podłodze.'],
+  'roz-tyl-lezac': ['Połóż się na plecach i załóż taśmę na stopę.', 'Unieś prostą nogę, aż poczujesz tył uda.', 'Trzymaj dolne plecy na macie.'],
+  'roz-tyl-otwarta': ['Połóż się na plecach i chwyć taśmę za oba końce.', 'Unieś nogę opartą stopą o taśmę i prostuj kolano.', 'Zatrzymaj się przy lekkim napięciu.'],
+  'roz-tyl-siad': ['Usiądź z prostymi nogami przed sobą.', 'Wydłuż plecy i pochyl się z bioder.', 'Możesz lekko ugiąć kolana.'],
+  'roz-tyl-stojac': ['Postaw piętę przed sobą i trzymaj nogę prosto.', 'Pochyl prosty tułów z bioder.', 'Zatrzymaj się, gdy poczujesz tył uda.'],
+  'dziecko': ['Uklęknij i usiądź w stronę pięt.', 'Wyciągnij ręce przed siebie i opuść klatkę.', 'Oddychaj w stronę dolnych pleców.'],
+  'roz-kolana-klatka': ['Połóż się na plecach.', 'Przyciągnij oba kolana do klatki.', 'Rozluźnij barki i oddychaj spokojnie.'],
+  'kobra': ['Połóż się na brzuchu, z dłońmi pod barkami.', 'Unieś klatkę i zostaw biodra na macie.', 'Unieś się niżej, jeśli czujesz ucisk w dolnych plecach.'],
+  'sklon-bok': ['Stań prosto i unieś jedną rękę nad głowę.', 'Pochyl się w przeciwną stronę, bez skręcania tułowia.', 'Trzymaj obie stopy na podłodze.'],
+  'skret-lezac': ['Połóż się na plecach i zegnij kolana.', 'Opuść je na jedną stronę, a rękę wyciągnij w drugą.', 'Trzymaj oba barki blisko maty.'],
+  'rotacja-piersiowa': ['Połóż się na boku, z kolanami zgiętymi przed sobą.', 'Poprowadź górną rękę w bok i otwórz klatkę.', 'Kolana zostaw złączone i wróć powoli.'],
+  'roz-nawlekanie': ['Ustaw się w klęku podpartym.', 'Wsuń jedną rękę pod drugą, aż bark oprze się na macie.', 'Trzymaj biodra nad kolanami.'],
+  'roz-piersiowy': ['Usiądź na krześle z niskim oparciem i spleć dłonie za głową.', 'Odchyl górne plecy nad oparciem.', 'Nie wyginaj dolnych pleców i wróć powoli.'],
+  'roz-objecie': ['Obejmij się rękami i chwyć za łopatki.', 'Zaokrąglij górne plecy i odsuń łopatki od siebie.', 'Oddychaj w miejsce między łopatkami.'],
+  'roz-najszersze': ['Uklęknij i oprzyj dłonie na podwyższeniu.', 'Cofnij biodra i opuść klatkę między ręce.', 'Trzymaj brzuch lekko napięty.'],
+  'roz-cale': ['Połóż się na plecach i wyciągnij ręce za głowę.', 'Wydłuż całe ciało, od dłoni do stóp.', 'Rozluźnij się i powtórz.'],
+  'roz-bark': ['Przenieś prostą rękę przed klatkę.', 'Dociśnij ją drugą ręką powyżej łokcia.', 'Trzymaj bark nisko.'],
+  'roz-spiacy': ['Połóż się na boku, z dolnym łokciem zgiętym na wysokości barku.', 'Dociśnij delikatnie przedramię w stronę maty.', 'Zatrzymaj się przy lekkim napięciu i nie dociskaj przez ból.'],
+  'roz-rotacja-zew': ['Stań w drzwiach, z łokciem zgiętym przy tułowiu.', 'Oprzyj dłoń o framugę.', 'Obróć tułów w przeciwną stronę, a łokieć trzymaj przy sobie.'],
+  'roz-klatka': ['Stań w drzwiach i oprzyj przedramiona o framugę.', 'Zrób mały krok w przód.', 'Ściągnij łopatki i nie wyginaj dolnych pleców.'],
+  'roz-biceps': ['Oprzyj dłoń o ścianę za sobą, na wysokości barku lub niżej.', 'Wyprostuj łokieć.', 'Obróć tułów w przeciwną stronę, aż poczujesz przód ramienia.'],
+  'roz-triceps': ['Unieś rękę i zegnij łokieć za głową.', 'Drugą dłonią przyciągnij łokieć w stronę głowy.', 'Nie wyginaj pleców.'],
+  'roz-nadgarstek-zg': ['Wyprostuj rękę przed sobą, dłonią w górę.', 'Drugą ręką odciągnij palce w dół i do siebie.', 'Trzymaj łokieć prosto.'],
+  'roz-nadgarstek-pr': ['Wyprostuj rękę przed sobą, dłonią w dół.', 'Zegnij nadgarstek i dociśnij dłoń do siebie.', 'Trzymaj łokieć prosto.'],
+  'krazenia-nadgarstkow': ['Zegnij łokcie i rozluźnij dłonie.', 'Zataczaj nadgarstkami powolne koła.', 'Po połowie powtórzeń zmień kierunek.'],
+  'mob-lokcie': ['Zegnij łokcie przy tułowiu.', 'Prostuj je i obracaj dłonie w dół.', 'Zginaj je i obracaj dłonie w górę.'],
+  'mob-kolana': ['Połóż się na plecach.', 'Przesuń piętę po macie w stronę pośladka.', 'Wyprostuj nogę powoli i zmień stronę.'],
+  'krazenia-ramion': ['Stań prosto i rozluźnij barki.', 'Zataczaj ramionami coraz większe koła.', 'Po połowie powtórzeń zmień kierunek.'],
+  'mob-barki': ['Oprzyj plecy i ręce o ścianę.', 'Przesuwaj ręce w górę i w dół.', 'Nie odrywaj dolnych pleców od ściany.'],
+  'roz-szyja': ['Usiądź prosto i rozluźnij barki.', 'Pochyl głowę w bok, uchem w stronę barku.', 'Drugi bark trzymaj nisko i nie ciągnij głowy ręką.'],
+  'roz-dzwigacz': ['Usiądź prosto i obróć głowę w stronę pachy.', 'Opuść brodę, aż poczujesz bok karku.', 'Drugi bark trzymaj nisko i nie dociskaj głowy mocno.'],
+  'roz-szyja-przod': ['Połóż dłoń na obojczyku i przytrzymaj skórę.', 'Pochyl głowę w przeciwny bok i lekko unieś brodę.', 'Przerwij, jeśli kręci Ci się w głowie.'],
+  'cofanie-brody': ['Usiądź prosto i patrz przed siebie.', 'Cofnij brodę poziomo, bez opuszczania głowy.', 'Zatrzymaj na 2 sekundy i rozluźnij.'],
+  'roz-rotacja-szyi': ['Usiądź prosto i rozluźnij barki.', 'Obróć głowę powoli w jedną stronę.', 'Zatrzymaj na 2 sekundy i wróć.'],
   suitcase: ['Trzymaj jeden hantel wzdłuż tułowia.', 'Maszeruj powoli i nie przechylaj się w stronę ciężaru.', 'Po upływie czasu zmień rękę.']
 };
 const GEAR_TEXT = { h1: 'Hantle', h2: 'Hantle', g: 'Taśma', gm: 'Taśma', gp: 'Taśma', m: 'Masa ciała', d: 'Drążek' };
