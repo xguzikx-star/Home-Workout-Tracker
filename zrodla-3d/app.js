@@ -133,13 +133,31 @@ let dn=null,ly=0,vy=0,locked=false;const near=()=>cam.position.distanceTo(oc.tar
 const lock=v=>{locked=v;const p=new Spherical().setFromVector3(cam.position.clone().sub(oc.target)).phi;oc.minPolarAngle=v?p:.5;oc.maxPolarAngle=v?p:2.2};
 const slide=d=>{const y=Math.max(-H*.5,Math.min(H*.5,oc.target.y+d)),k=y-oc.target.y;oc.target.y=y;cam.position.y+=k};
 const ray=new Raycaster();
+// Ruch liczy karta graficzna, więc do rozpoznania dotyku odtwarzamy tu tę samą pozę ciała (te same wzory co w vertexShader)
+let pm=null;
+function wPozie(){if(uA.value<.5)return body;const g=body.geometry,P=g.attributes.position,I=g.attributes.aI,W=g.attributes.aW,n=P.count,Q=uQ.value,Du=uD.value;
+if(!pm){const c=new BufferGeometry();c.setIndex(g.index);c.setAttribute('position',new BufferAttribute(new Float32Array(n*3),3));pm=new Mesh(c,body.material)}
+const o=pm.geometry.attributes.position.array,ii=[0,0,0,0],ww=[0,0,0,0];
+for(let v=0;v<n;v++){const x=P.getX(v),y=P.getY(v),z=P.getZ(v);let i0=Math.round(I.getX(v));const lin=i0>63;if(lin)i0-=64;ii[0]=i0;ii[1]=Math.round(I.getY(v));ii[2]=Math.round(I.getZ(v));ii[3]=Math.round(I.getW(v));ww[0]=W.getX(v);ww[1]=W.getY(v);ww[2]=W.getZ(v);ww[3]=W.getW(v);
+let rx=0,ry=0,rz=0;const obrot=(qx,qy,qz,qw,dx,dy,dz,dw,w)=>{const cx=qy*z-qz*y+qw*x,cy=qz*x-qx*z+qw*y,cz=qx*y-qy*x+qw*z;rx+=w*(x+2*(qy*cz-qz*cy)+2*(qw*dx-dw*qx+qy*dz-qz*dy));ry+=w*(y+2*(qz*cx-qx*cz)+2*(qw*dy-dw*qy+qz*dx-qx*dz));rz+=w*(z+2*(qx*cy-qy*cx)+2*(qw*dz-dw*qz+qx*dy-qy*dx))};
+if(lin){for(let i=0;i<4;i++){if(ww[i]<.002)continue;const j=ii[i]*4;obrot(Q[j],Q[j+1],Q[j+2],Q[j+3],Du[j],Du[j+1],Du[j+2],Du[j+3],ww[i])}}
+else{const a=ii[0]*4,G=[0,0,0,0,0,0,0,0];for(let i=0;i<4;i++){let w=ww[i];if(i&&w<.002)continue;const j=ii[i]*4;if(i&&Q[j]*Q[a]+Q[j+1]*Q[a+1]+Q[j+2]*Q[a+2]+Q[j+3]*Q[a+3]<0)w=-w;for(let k=0;k<4;k++){G[k]+=Q[j+k]*w;G[4+k]+=Du[j+k]*w}}
+const l=Math.hypot(G[0],G[1],G[2],G[3]);obrot(G[0]/l,G[1]/l,G[2]/l,G[3]/l,G[4]/l,G[5]/l,G[6]/l,G[7]/l,1)}
+o[v*3]=rx;o[v*3+1]=ry;o[v*3+2]=rz}
+pm.geometry.boundingSphere=null;pm.matrixWorld.copy(body.matrixWorld);return pm}
+// mięsień (albo ścięgno lub staw) pod palcem
+function podPalcem(X,Y){const r=cv.getBoundingClientRect(),M=wPozie();cam.updateMatrixWorld();
+// w ruchu łatwo minąć cel o kilka punktów, dlatego sprawdzamy też najbliższe otoczenie
+for(const [dx,dy] of mv?[[0,0],[-10,0],[10,0],[0,-10],[0,10]]:[[0,0]]){ray.setFromCamera(new Vector2((X+dx-r.left)/r.width*2-1,1-(Y+dy-r.top)/r.height*2),cam);const h=ray.intersectObject(M,false).find(x=>lay>=lv[x.face.a*2]&&lay<lv[x.face.a*2+1]);if(!h)continue;
+const f=h.face,P=M.geometry.attributes.position,q=M.worldToLocal(h.point.clone()),c=[f.a,f.b,f.c].sort((a,b)=>new Vector3().fromBufferAttribute(P,a).distanceToSquared(q)-new Vector3().fromBufferAttribute(P,b).distanceToSquared(q))[0];let nm=ORD[ids[c]];
+if(area==='roz'){const L=smode==='s'?SS:smode==='j'?SJ:null;if(L){let bv=60,bk=null;for(const k of L){const m=mask(k)[c];if(m>bv){bv=m;bk=k}}nm=bk}}else if(nm==='ach')nm='br';
+if(nm&&(D[nm]||(area==='roz'&&SP[nm])))return nm}return null}
 cv.addEventListener('pointerdown',e=>{dn=dn?{multi:1}:{x:e.clientX,y:e.clientY,t:performance.now()};fly=null;oc.autoRotate=false;lock(near());ly=e.clientY;vy=0});
 addEventListener('pointermove',e=>{if(!dn||dn.multi||!locked)return;const d=(e.clientY-ly)*2*Math.tan(cam.fov*Math.PI/360)*cam.position.distanceTo(oc.target)/cv.clientHeight;ly=e.clientY;vy=d;slide(d)});
 addEventListener('pointercancel',()=>dn=null);
 cv.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||d.multi||Math.hypot(e.clientX-d.x,e.clientY-d.y)>9||performance.now()-d.t>450)return;
-if(mv)return toggle();const r=cv.getBoundingClientRect();ray.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=ray.intersectObjects(root.children).find(x=>lay>=lv[x.face.a*2]&&lay<lv[x.face.a*2+1]);
-let nm=null;if(h){const f=h.face,P=body.geometry.attributes.position,c=[f.a,f.b,f.c].sort((a,b)=>new Vector3().fromBufferAttribute(P,a).distanceToSquared(h.point)-new Vector3().fromBufferAttribute(P,b).distanceToSquared(h.point))[0];nm=ORD[ids[c]];if(area==='roz'){const L=smode==='s'?SS:smode==='j'?SJ:null;if(L){let bv=60,bk=null;for(const k of L){const m=mask(k)[c];if(m>bv){bv=m;bk=k}}nm=bk}}else if(nm==='ach')nm='br'}
-if(nm&&(D[nm]||(area==='roz'&&SP[nm]))){if(pick===nm){zapomnij();pick=null;home();set()}else{zapamietaj();choose(nm,1)}}else if(pick){zapomnij();pick=null;home();set()}});
+// pokaz zatrzymuje tylko przycisk; dotknięcie mięśnia otwiera jego widok także w trakcie ruchu
+const nm=podPalcem(e.clientX,e.clientY);if(nm){if(pick===nm){zapomnij();pick=null;home();set()}else{zapamietaj();choose(nm,1)}}else if(pick){zapomnij();pick=null;home();set()}});
 oc.addEventListener('change',()=>{if(!fly)$('#cala').hidden=!pick&&!exo&&!zoomed()});
 new ResizeObserver(()=>{if(!body||!box.clientWidth)return;const k=cam.position.distanceTo(oc.target)/full;size();cam.position.sub(oc.target).setLength(full*k).add(oc.target)}).observe(box);
 // --- pokaz ruchu
@@ -196,7 +214,7 @@ function start(){const w=want||{};want=null;if(w.range){OWN={...w.range,name:w.r
 licz();zapomnij();pick=null;exo=null;area=w.ex&&STRETCH[w.ex]?'roz':w.ex?'sila':w.area||'sila';smode='m';okres();seg();size();setLay(area==='roz'&&smode==='j'?3:0);home(true);oc.autoRotate=!still&&!w.ex;lock(false);if(w.ex)showEx(w.ex);else set();if(!raf)loop(performance.now())}
 let loading=null;
 window.MODEL3D={open(w){want=w;if(ready)return start();loading??=load();loading.then(()=>{if(BOX.open&&want)start()},e=>{console.warn(e);loading=null;modelFail(typeof DecompressionStream==='undefined'?'Model wymaga iOS 16.4 lub nowszego.':MODEL_OFFLINE)})},back:cofnij,pause(){cancelAnimationFrame(raf);raf=0;want=null},
-test:{kontrola,pokazT,kam,pokaz,stan:()=>({area,mode,pick,exo,lay,ok:OK,modes:MODES,ruch:mv&&mv.id,rysuje:!!raf}),scena:()=>({R,S,cam,uC,uL,ORD,tar,NC,root,H})}};
+test:{podPalcem,kontrola,pokazT,kam,pokaz,stan:()=>({area,mode,pick,exo,lay,ok:OK,modes:MODES,ruch:mv&&mv.id,rysuje:!!raf}),scena:()=>({R,S,cam,uC,uL,ORD,tar,NC,root,H})}};
 
 $('#dzial').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b||b.dataset.ar===area)return;area=b.dataset.ar;zapomnij();pick=null;exo=null;seg();setLay(area==='roz'&&smode==='j'?3:0);home();set()};
 
