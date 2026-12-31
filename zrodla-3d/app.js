@@ -114,17 +114,21 @@ else{const l=MODES[mode];if(mode==='all')KEYS.forEach(k=>ST.count&&put(k,poziom(
 const At=capital(PER.at),tap='<br>Dotknij mięśnia, aby zobaczyć ćwiczenia.';txt=!ST.count?`${At} nie ma zapisanych serii.<br>${ST.lastDay?`Ostatni trening siłowy: ${dateText(ST.lastDay)}. Wybierz dłuższy okres.`:'Liczby pojawią się po pierwszym treningu.'}`:{slabe:l.length?`${At} te mięśnie dostały ${ST.low>1?`mniej niż ${ST.low} ${ser(ST.low)}`:'mniej niż jedną serię'}.${ST.count<3?'<br>Treningów jest jeszcze mało, więc to wstępny obraz.':tap}`:`${At} każdy duży mięsień dostał co najmniej ${ST.low} ${ser(ST.low)}.<br>Nie ma zaniedbanych.`,mocne:`Te mięśnie pracowały najwięcej ${PER.at}.${tap}`,all:`Koral to mało serii, morski średnio, mięta dużo.<br>Okres: ${PER.name.toLowerCase()}.<br>${UNK||'Seria pomocnicza liczy się jako pół.'}`}[mode];html=l.map(k=>tile(k)).join('')}
 $('#tekst').innerHTML=txt;const K=$('#kafle');K.innerHTML=html;K.scrollLeft=0;$('#cala').hidden=!pick&&!exo&&!zoomed()}
 const zoomed=()=>cam.position.distanceTo(oc.target)<full*.9||oc.target.length()>.02;
+// strzałka cofa o jeden krok: ćwiczenie -> mięsień -> cała sylwetka, a dopiero potem zamyka model
+let kroczki=[];const strzalka=()=>BOX.querySelector('#wroc').setAttribute('aria-label',kroczki.length?'Wróć do poprzedniego widoku':'Zamknij model'),zapomnij=()=>{kroczki=[];strzalka()};
+const zapamietaj=()=>{kroczki.push({pick,exo,lay,x:$('#kafle').scrollLeft});if(kroczki.length>30)kroczki.shift();strzalka()};
+function cofnij(){const p=kroczki.pop();if(!p)return false;strzalka();pick=null;exo=null;$('#cw').value='';if(p.exo)showEx(p.exo);else if(p.pick)choose(p.pick,1);else{home();set()}setLay(p.lay);$('#kafle').scrollLeft=p.x;return true}
 const showEx=id=>{exo=id;pick=null;oc.autoRotate=false;$('#cw').value=id;const z=area==='roz'?STRETCH[id]:0,E=z?[z.main,z.help]:EXD[id],v=E[0].concat(E[1]),only=z&&z.tendons.concat(z.joints),m=E[0].length?E[0]:v.length?v:only;let bl=0,bn=-1;for(let l=0;l<5;l++){const n=m.filter(k=>(D[k]?vis(k,l):l>=SP[k][3])).length;if(n>bn){bn=n;bl=l}}setLay(bl);const back=m.filter(k=>Math.abs((VIEW[k]||VP[k])[0])>1.57).length>m.length/2;if(!RUCH[id])go(new Vector3(),full,back?Math.PI:0);set()};
-$('#cw').onchange=e=>{if(e.target.value)showEx(e.target.value);else{exo=null;set()}};
+$('#cw').onchange=e=>{const v=e.target.value;if(v){zapamietaj();showEx(v)}else{zapomnij();exo=null;set()}};
 {const S=$('#suw'),at=e=>{const r=S.getBoundingClientRect();return Math.max(0,Math.min(4,(e.clientY-r.top-24)/41))};
 S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);drag=true;oc.autoRotate=false;uL.value=at(e);setLay(Math.round(uL.value),1);thumb()});
 S.addEventListener('pointermove',e=>{if(!drag)return;uL.value=at(e);setLay(Math.round(uL.value),1);thumb()});
 const up=()=>{if(drag){drag=false;hideDym()}};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
 S.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();setLay(Math.max(0,Math.min(4,lay+d)),1)}})}
-$('#tryby').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(area==='sila')mode=b.dataset.m;else smode=b.dataset.m;if(area==='roz')setLay(b.dataset.m==='j'?3:0);$('#cw').value='';if(pick||exo){pick=null;exo=null;home()}set()};
-$('#kafle').onclick=e=>{const b=e.target.closest('[data-k],[data-e],[data-h]');if(!b)return;if(b.dataset.h){BOX.close();sheet.close();A.exopen(b.dataset.h);return}b.dataset.k?choose(b.dataset.k):showEx(b.dataset.e)};
-$('#cala').onclick=()=>{pick=null;exo=null;$('#cw').value='';setLay(area==='roz'&&smode==='j'?3:0);home();set()};
-$('#obrot').onclick=()=>{oc.autoRotate=false;if(mv)return go(oc.target.clone(),cam.position.distanceTo(oc.target),oc.getAzimuthalAngle()+Math.PI,1.4);const back=Math.abs(oc.getAzimuthalAngle())<1.57;if(pick){pick=null;set()}go(new Vector3(),full,back?Math.PI:0)};
+$('#tryby').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(area==='sila')mode=b.dataset.m;else smode=b.dataset.m;zapomnij();if(area==='roz')setLay(b.dataset.m==='j'?3:0);$('#cw').value='';if(pick||exo){pick=null;exo=null;home()}set()};
+$('#kafle').onclick=e=>{const b=e.target.closest('[data-k],[data-e],[data-h]');if(!b)return;if(b.dataset.h){BOX.close();sheet.close();A.exopen(b.dataset.h);return}if(b.dataset.k&&b.dataset.k===pick){zapomnij();return choose(pick)}zapamietaj();b.dataset.k?choose(b.dataset.k):showEx(b.dataset.e)};
+$('#cala').onclick=()=>{zapomnij();pick=null;exo=null;$('#cw').value='';setLay(area==='roz'&&smode==='j'?3:0);home();set()};
+$('#obrot').onclick=()=>{oc.autoRotate=false;if(mv)return go(oc.target.clone(),cam.position.distanceTo(oc.target),oc.getAzimuthalAngle()+Math.PI,1.4);const back=Math.abs(oc.getAzimuthalAngle())<1.57;if(pick){zapomnij();pick=null;set()}go(new Vector3(),full,back?Math.PI:0)};
 let dn=null,ly=0,vy=0,locked=false;const near=()=>cam.position.distanceTo(oc.target)<full*.9;
 const lock=v=>{locked=v;const p=new Spherical().setFromVector3(cam.position.clone().sub(oc.target)).phi;oc.minPolarAngle=v?p:.5;oc.maxPolarAngle=v?p:2.2};
 const slide=d=>{const y=Math.max(-H*.5,Math.min(H*.5,oc.target.y+d)),k=y-oc.target.y;oc.target.y=y;cam.position.y+=k};
@@ -135,7 +139,7 @@ addEventListener('pointercancel',()=>dn=null);
 cv.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||d.multi||Math.hypot(e.clientX-d.x,e.clientY-d.y)>9||performance.now()-d.t>450)return;
 if(mv)return toggle();const r=cv.getBoundingClientRect();ray.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=ray.intersectObjects(root.children).find(x=>lay>=lv[x.face.a*2]&&lay<lv[x.face.a*2+1]);
 let nm=null;if(h){const f=h.face,P=body.geometry.attributes.position,c=[f.a,f.b,f.c].sort((a,b)=>new Vector3().fromBufferAttribute(P,a).distanceToSquared(h.point)-new Vector3().fromBufferAttribute(P,b).distanceToSquared(h.point))[0];nm=ORD[ids[c]];if(area==='roz'){const L=smode==='s'?SS:smode==='j'?SJ:null;if(L){let bv=60,bk=null;for(const k of L){const m=mask(k)[c];if(m>bv){bv=m;bk=k}}nm=bk}}else if(nm==='ach')nm='br'}
-if(nm&&(D[nm]||(area==='roz'&&SP[nm]))){if(pick===nm){pick=null;home();set()}else choose(nm,1)}else if(pick){pick=null;home();set()}});
+if(nm&&(D[nm]||(area==='roz'&&SP[nm]))){if(pick===nm){zapomnij();pick=null;home();set()}else{zapamietaj();choose(nm,1)}}else if(pick){zapomnij();pick=null;home();set()}});
 oc.addEventListener('change',()=>{if(!fly)$('#cala').hidden=!pick&&!exo&&!zoomed()});
 new ResizeObserver(()=>{if(!body||!box.clientWidth)return;const k=cam.position.distanceTo(oc.target)/full;size();cam.position.sub(oc.target).setLength(full*k).add(oc.target)}).observe(box);
 // --- pokaz ruchu
@@ -189,11 +193,11 @@ const w=T.p?(still?1:1-T.p*.42*(.5-.5*Math.sin(now/560-(i%4)*.9))):1;uC.value.se
 R.render(S,cam)}
 // otwarcie z aplikacji: cała sylwetka, obszar rozciągania albo pokaz jednego ćwiczenia
 function start(){const w=want||{};want=null;if(w.range){OWN={...w.range,name:w.range.kind==='m'?capital(monthName(w.range.m)).replace(` ${dayKey().slice(0,4)}`,''):{w1:'Ten tydzień',w12:'12 tygodni',y:'12 miesięcy'}[w.range.kind]};OK='own'}else if(!w.ex){OK='d28';mode='slabe'}
-licz();pick=null;exo=null;area=w.ex&&STRETCH[w.ex]?'roz':w.ex?'sila':w.area||'sila';smode='m';okres();seg();size();setLay(area==='roz'&&smode==='j'?3:0);home(true);oc.autoRotate=!still&&!w.ex;lock(false);if(w.ex)showEx(w.ex);else set();if(!raf)loop(performance.now())}
+licz();zapomnij();pick=null;exo=null;area=w.ex&&STRETCH[w.ex]?'roz':w.ex?'sila':w.area||'sila';smode='m';okres();seg();size();setLay(area==='roz'&&smode==='j'?3:0);home(true);oc.autoRotate=!still&&!w.ex;lock(false);if(w.ex)showEx(w.ex);else set();if(!raf)loop(performance.now())}
 let loading=null;
-window.MODEL3D={open(w){want=w;if(ready)return start();loading??=load();loading.then(()=>{if(BOX.open&&want)start()},e=>{console.warn(e);loading=null;modelFail(typeof DecompressionStream==='undefined'?'Model wymaga iOS 16.4 lub nowszego.':MODEL_OFFLINE)})},pause(){cancelAnimationFrame(raf);raf=0;want=null},
+window.MODEL3D={open(w){want=w;if(ready)return start();loading??=load();loading.then(()=>{if(BOX.open&&want)start()},e=>{console.warn(e);loading=null;modelFail(typeof DecompressionStream==='undefined'?'Model wymaga iOS 16.4 lub nowszego.':MODEL_OFFLINE)})},back:cofnij,pause(){cancelAnimationFrame(raf);raf=0;want=null},
 test:{kontrola,pokazT,kam,pokaz,stan:()=>({area,mode,pick,exo,lay,ok:OK,modes:MODES,ruch:mv&&mv.id,rysuje:!!raf}),scena:()=>({R,S,cam,uC,uL,ORD,tar,NC,root,H})}};
 
-$('#dzial').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b||b.dataset.ar===area)return;area=b.dataset.ar;pick=null;exo=null;seg();setLay(area==='roz'&&smode==='j'?3:0);home();set()};
+$('#dzial').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b||b.dataset.ar===area)return;area=b.dataset.ar;zapomnij();pick=null;exo=null;seg();setLay(area==='roz'&&smode==='j'?3:0);home();set()};
 
 $('#graj').onclick=toggle;
